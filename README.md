@@ -1,19 +1,25 @@
-# Stop Algébrico
+[![Stop Algébrico · Álgebra em equipes](docs/capa.png)](https://stop-algebrico.vercel.app/)
 
 [Jogar agora](https://stop-algebrico.vercel.app/) · [Experimentar uma conta](https://davicardosoprof.github.io/stop-algebrico/) · [Imprimir a atividade](https://davicardosoprof.github.io/materiais/#stop-algebrico)
 
-![Rodada do Stop Algébrico com duas variáveis e seis expressões para resolver no papel](docs/rodada.png)
+**O que muda quando x e y trocam de lugar?** Convide a turma a comparar a soma e a diferença antes de revelar os valores. Depois, forme equipes para praticar a substituição de variáveis com uma tela, papel e lápis.
 
-**O que muda quando x e y trocam de lugar?** Uma disputa para praticar o valor numérico de expressões algébricas e explicar as estratégias de cálculo. Basta uma tela, papel e lápis.
+<picture>
+  <source media="(max-width: 540px)" srcset="docs/celular.png">
+  <img src="docs/rodada.png" alt="Rodada com duas variáveis e seis expressões para resolver no papel">
+</picture>
 
 ## Conduzir a partida
 
 1. Escolha **Partida rápida** para começar com duas equipes, quatro expressões e 90 segundos. Em **Personalizar**, escolha de 1 a 15 equipes, de 1 a 6 expressões, nível e tempo. Os sinais dos valores sorteados e a permissão de resultados negativos são independentes.
 2. Projete a rodada. A turma resolve no papel. **Pausar** esconde as contas. Quando alguém gritar STOP, pressione a barra de espaço ou toque em **STOP!**.
-3. Abra o gabarito. Compare as substituições em conjunto ou revele uma de cada vez. Peça a uma equipe que explique como calculou.
+3. No gabarito, escolha **Uma por vez**. Peça a uma equipe que explique como calculou e então selecione **Revelar resolução**. Navegue com as setas do teclado ou volte a **Mostrar todas**.
 4. Registre os acertos e use **Desfazer** se precisar corrigir um lançamento. Cada acerto vale dez pontos. Ao final, exporte o placar em CSV ou jogue uma revanche.
 
-<img src="docs/gabarito.png" width="720" alt="Gabarito da mesma rodada com valores substituídos e resultados">
+| Uma expressão por vez | Conferência da rodada |
+| --- | --- |
+| ![Uma expressão resolvida com cada variável destacada por cor](docs/explicacao.png) | ![Gabarito da mesma rodada com os valores substituídos](docs/gabarito.png) |
+| Qual operação você faria primeiro? | Que expressões teriam outro resultado se trocássemos x e y? |
 
 ### Uma pergunta para o 8º ano
 
@@ -25,7 +31,7 @@ Com x acertos e y dicas, temos 10x − 2y. Para x = 5 e y = 2, a equipe recebe 5
 
 </details>
 
-## Como funciona
+## Por dentro do jogo
 
 A interface usa Svelte 5, TypeScript e Vite. [O motor](src/game.ts) gera a rodada a partir de uma semente, usa a mesma árvore de operações para a expressão, a substituição e a resposta, e controla a transição entre fases. [Os testes](tests/game.test.ts) exercitam o gerador, a pontuação e o relógio.
 

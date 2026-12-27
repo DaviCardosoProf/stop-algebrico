@@ -328,3 +328,136 @@ dialog[open] {
     scroll-behavior: auto !important;
   }
 }
+/* Typography and interaction shared by the classroom apps. */
+:root {
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  --ease: cubic-bezier(0.2, 0.74, 0.2, 1);
+}
+body {
+  font-variant-numeric: normal;
+  font-weight: 450;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3 {
+  letter-spacing: -0.028em;
+  font-weight: 740;
+  text-wrap: balance;
+}
+h3 {
+  letter-spacing: -0.016em;
+}
+p {
+  text-wrap: pretty;
+  line-height: 1.48;
+}
+button,
+.button,
+input,
+select {
+  letter-spacing: -0.009em;
+}
+button,
+.button {
+  transition:
+    transform 0.16s var(--ease),
+    background 0.2s,
+    border-color 0.18s,
+    box-shadow 0.2s,
+    filter 0.16s;
+}
+button svg,
+.button svg,
+svg.lucide {
+  stroke-width: 2;
+}
+:where(button, input, select, summary):focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+button.primary:focus-visible {
+  outline-color: var(--ink);
+}
+header {
+  position: relative;
+  z-index: 2;
+}
+header .icon {
+  border-radius: 50%;
+}
+dialog {
+  padding: 0;
+  box-shadow: 0 32px 120px #0004;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) var(--card);
+}
+dialog > :not(.dialoghead) {
+  margin: 0 clamp(18px, 3vw, 30px) clamp(20px, 3vw, 30px);
+}
+dialog .dialoghead {
+  margin: 0;
+  padding: 14px clamp(18px, 3vw, 30px) 12px;
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  z-index: 4;
+  background: var(--card);
+}
+.dialoghead .icon {
+  border-radius: 50%;
+  background: var(--field);
+}
+.dialoghead h2 {
+  font-weight: 730;
+}
+dialog .stack p + p {
+  margin-top: 0;
+}
+dialog::backdrop {
+  background: #01092299;
+  backdrop-filter: blur(9px);
+}
+dialog .stack h3:not(:first-child) {
+  margin-top: 12px;
+}
+dialog a {
+  font-weight: 610;
+  text-decoration: none;
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+  margin-top: 6px;
+}
+dialog a:hover {
+  text-decoration: underline;
+}
+.toast {
+  font-weight: 590;
+  box-shadow: 0 6px 16px #0002;
+}
+@media (max-width: 650px) {
+  dialog .dialoghead {
+    padding: 10px 14px 12px;
+  }
+  dialog .dialoghead h2 {
+    font-size: 22px;
+  }
+  dialog > .stack {
+    margin: 0 15px 18px;
+  }
+}
+@media (max-height: 420px) {
+  dialog .dialoghead {
+    position: relative;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

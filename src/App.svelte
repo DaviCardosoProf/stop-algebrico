@@ -27,6 +27,10 @@
     Undo2,
     History,
     Zap,
+    Crown,
+    Calculator,
+    ListChecks,
+    ChevronDown,
     X,
     CircleCheck,
     ChevronRight,
@@ -64,6 +68,7 @@
   let remaining = $state(0),
     savedAt = 0,
     solo = $state(false),
+    revealed = $state(false),
     index = $state(0),
     undo = $state<number[][]>([]),
     draft: Game;
@@ -234,6 +239,21 @@
   function keydown(e: KeyboardEvent) {
     if (modal || e.repeat || !game || e.altKey || e.ctrlKey || e.metaKey)
       return;
+    if (
+      game.phase === "review" &&
+      solo &&
+      ["ArrowLeft", "ArrowRight"].includes(e.key)
+    ) {
+      e.preventDefault();
+      const next = Math.min(
+        game.round.items.length - 1,
+        Math.max(0, index + (e.key === "ArrowRight" ? 1 : -1)),
+      );
+      if (index !== next) {
+        index = next;
+        revealed = false;
+      }
+    }
     if (e.code === "Space" && game.phase === "play") {
       e.preventDefault();
       send("stop");
@@ -271,6 +291,7 @@
   <div class="row tight">
     <button
       class="icon flat"
+      title={sound ? "Desligar som" : "Ligar som"}
       aria-label={sound ? "Desligar som" : "Ligar som"}
       onclick={() => {
         sound = !sound;
@@ -283,6 +304,7 @@
     <button
       class="icon flat"
       aria-label="Como jogar"
+      title="Como jogar"
       onclick={() => {
         pause();
         modal = "help";
@@ -290,7 +312,12 @@
     >
       <CircleHelp />
     </button>
-    <button class="icon flat" aria-label="Tela cheia" onclick={full}>
+    <button
+      class="icon flat"
+      aria-label="Tela cheia"
+      title="Tela cheia"
+      onclick={full}
+    >
       <Maximize />
     </button>
   </div>
@@ -314,35 +341,51 @@
 <main>
   {#if !game && !config}
     <section class="hero enter">
-      <div class="illustration">
-        <span class="orbit">×</span><span class="orbit">+</span><span
-          class="orbit"
-        >
-          −
-        </span><img src="/relogio.svg" alt="" width="340" height="370" />
+      <div class="illustration" aria-hidden="true">
+        <div class="orbit"></div>
+        <img
+          src="/tempo.webp"
+          alt=""
+          width="1254"
+          height="1254"
+          fetchpriority="high"
+        />
       </div>
       <div class="welcome">
         <div class="tag"><Zap fill="currentColor" /> Desafio em equipes</div>
-        <h1>Stop<br /><span>Algébrico</span></h1>
+        <h1>
+          <i class="speed" aria-hidden="true"><i></i></i>Stop<br /><span>
+            Algébrico
+          </span>
+        </h1>
         <p>
-          Resolva as expressões no papel. Terminou primeiro? Grite <strong>
-            STOP!
-          </strong>
+          Resolva as expressões no papel.<br />Terminou primeiro? Grite
+          <strong>STOP!</strong>
         </p>
         <div class="start">
           {#if resume}<button
-              class="big primary"
+              class="big continue"
+              aria-label={resume.phase === "final"
+                ? "Ver último placar"
+                : "Retomar partida"}
               onclick={() => {
                 game = $state.snapshot(resume!);
                 remaining = game.left;
               }}
             >
-              <History />{resume.phase === "final"
-                ? "Ver último placar"
-                : "Retomar partida"}
+              <History /><span>
+                {resume.phase === "final"
+                  ? "Ver último placar"
+                  : "Retomar partida"}
+              </span>
+              <small>
+                {resume.phase === "final"
+                  ? resume.history.length + " rod."
+                  : "Rodada " + (resume.history.length + 1)}
+              </small><ChevronRight />
             </button>{/if}
           <button
-            class={["big", { primary: !resume }]}
+            class="big primary"
             disabled={!ready}
             onclick={() => begin(true)}
           >
@@ -359,7 +402,9 @@
           </button>
         </div>
         <div class="meta row">
-          <Users /> 2 equipes <span></span> 4 expressões <span></span> 90 s
+          <span><Users /> 2 equipes</span><span>
+            <Calculator /> 4 expressões
+          </span><span><Timer /> 90 s</span>
         </div>
       </div>
     </section>
@@ -435,9 +480,16 @@
               />
             </label>
           </div>
-          <small>Use zero para jogar sem limite de tempo.</small>
+          <div class="presets row" role="group" aria-label="Tempos sugeridos">
+            {#each [0, 60, 90, 120] as sec}<button
+                aria-pressed={rules.seconds === sec}
+                onclick={() => (rules.seconds = sec)}
+              >
+                {sec === 0 ? "Livre" : sec + " s"}
+              </button>{/each}
+          </div>
           <details>
-            <summary>Valores e resultados</summary>
+            <summary>Valores e resultados <ChevronDown /></summary>
             <label>
               <input type="checkbox" bind:checked={rules.zero} />Incluir zero no
               sorteio
@@ -458,7 +510,15 @@
       </div>
     </section>
   {:else if game.phase === "play" || game.phase === "paused"}
-    <section class={["round enter", { six: game.rules.count > 4 }]}>
+    <section
+      class={[
+        "round enter",
+        {
+          overtime: game.rules.seconds > 0 && remaining <= 10000,
+          six: game.rules.count > 4,
+        },
+      ]}
+    >
       <div class="between roundhead">
         <div class="row">
           <h2>Rodada {game.history.length + 1}</h2>
@@ -506,11 +566,17 @@
           ]}
         >
           {#each game.round.items as q, i}
-            <div class="expression">
+            <div class="expression" style:--i={i}>
               <b>{"ABCDEF"[i]}</b><span
                 class={["math", { long: q.text.length >= 9 }]}
               >
-                <span aria-hidden="true">{q.text}</span><span class="read-out">
+                <span aria-hidden="true">
+                  {#each q.text.split(/([xy])/) as bit}{#if bit === "x" || bit === "y"}<i
+                        class={bit}
+                      >
+                        {bit}
+                      </i>{:else}{bit}{/if}{/each}
+                </span><span class="read-out">
                   {speak(q.text)}
                 </span>
               </span>
@@ -535,10 +601,16 @@
     </section>
   {:else if game.phase === "stop"}
     <section class="interlude enter stack center">
-      <div class="seal"><Hand /></div>
+      <div class="seal">
+        <Hand fill="currentColor" /><span aria-hidden="true"></span>
+      </div>
       <h1 class="shout">STOP!</h1>
       <h2>Lápis na mesa!</h2>
-      <p>Qual expressão deu mais trabalho?</p>
+      <p>
+        Rodada {game.history.length + 1} · {game.rules.count === 1
+          ? "1 expressão"
+          : game.rules.count + " expressões"}
+      </p>
       <button class="big primary" onclick={() => send("review")}>
         <Eye />Ver gabarito
       </button><button class="flat" onclick={askEnd}>Encerrar partida</button>
@@ -553,6 +625,7 @@
         <b>Rodada {game.history.length + 1}</b><button
           onclick={() => {
             solo = !solo;
+            revealed = false;
             index = 0;
           }}
         >
@@ -563,14 +636,27 @@
         {#each game.round.items as q, i}{#if !solo || i === index}
             <div class="equation">
               <b>{"ABCDEF"[i]}</b><span class="math">
-                <span aria-hidden="true">{q.text}</span><span class="read-out">
+                <span aria-hidden="true">
+                  {#each q.text.split(/([xy])/) as bit}{#if bit === "x" || bit === "y"}<i
+                        class={bit}
+                      >
+                        {bit}
+                      </i>{:else}{bit}{/if}{/each}
+                </span><span class="read-out">
                   {speak(q.text)}
                 </span>
               </span><span class="calc">
-                <span aria-hidden="true">{q.sub}</span><span class="read-out">
-                  {speak(q.sub)}
-                </span>
-                = <strong>{q.value}</strong>
+                {#if solo && !revealed}<button
+                    class="hint"
+                    onclick={() => (revealed = true)}
+                  >
+                    <Eye />Revelar resolução
+                  </button>{:else}<span aria-hidden="true">{q.sub}</span><span
+                    class="read-out"
+                  >
+                    {speak(q.sub)}
+                  </span>
+                  = <strong>{q.value}</strong>{/if}
               </span>
             </div>
           {/if}{/each}
@@ -579,21 +665,33 @@
               aria-label="Anterior"
               class="icon"
               disabled={index === 0}
-              onclick={() => index--}
+              onclick={() => {
+                index--;
+                revealed = false;
+              }}
             >
               <ChevronLeft />
             </button>{index + 1} de {game.rules.count}<button
               aria-label="Seguinte"
               class="icon"
               disabled={index === game.rules.count - 1}
-              onclick={() => index++}
+              onclick={() => {
+                index++;
+                revealed = false;
+              }}
             >
               <ChevronRight />
             </button>
           </div>{/if}
       </div>
       <div class="between wrap">
-        <p>Como você substituiu cada letra?</p>
+        <p>
+          {game.rules.level === 3
+            ? "Qual operação vem primeiro?"
+            : game.rules.variables === 2
+              ? "Qual resultado mudaria se x e y trocassem de valor?"
+              : "Como você substituiu o valor de x?"}
+        </p>
         <button class="primary big" onclick={() => send("scores")}>
           Registrar acertos <ArrowRight />
         </button>
@@ -602,7 +700,9 @@
   {:else if game.phase === "scores"}
     <section class="review enter">
       <div class="between wrap">
-        <h1>Acertos por equipe</h1>
+        <h1>
+          {game.teams.length === 1 ? "Seus acertos" : "Acertos por equipe"}
+        </h1>
         <button
           class="row"
           disabled={!undo.length}
@@ -614,7 +714,9 @@
           <Undo2 />Desfazer
         </button>
       </div>
-      <p>Rodada {game.history.length + 1} · 10 pontos por acerto</p>
+      <p class="instructions row">
+        <ListChecks /> Rodada {game.history.length + 1} · 10 pontos por acerto
+      </p>
       <div class="card scores">
         {#each game.teams as t, i}
           <div class="row mark">
@@ -636,7 +738,9 @@
                 <Plus />
               </button>
             </div>
-            <strong class="points">{scores[i] + game.hits[i] * 10} pts</strong>
+            <strong class="points" aria-live="polite">
+              {scores[i] + game.hits[i] * 10} pts
+            </strong>
           </div>{/each}
       </div>
       <div class="row wrap controls">
@@ -653,6 +757,17 @@
   {:else}
     <section class="review final enter center">
       <div class="tag center"><Trophy />Placar final</div>
+      {#if game.history.length && order[0].score > 0}<div
+          class="confetti"
+          aria-hidden="true"
+        >
+          {#each Array(26) as _, i}<i
+              style:--x={((i * 37) % 100) + "%"}
+              style:--y={((i * 13) % 83) + "%"}
+              style:--spin={i * 71 + "deg"}
+              style:--t={-(i % 7) * 0.4 + "s"}
+            ></i>{/each}
+        </div>{/if}
       <h1>
         {game.history.length === 0
           ? "Partida sem rodadas"
@@ -660,7 +775,7 @@
             ? "Seu resultado"
             : order[0].score === order[1].score
               ? "Empate na liderança!"
-              : "Vitória de " + game.teams[order[0].i].name + "!"}
+              : game.teams[order[0].i].name + " em primeiro lugar!"}
       </h1>
       <div class="row podium">
         {#each order.slice(0, 3) as o, j}
@@ -669,7 +784,10 @@
             style:--rank={order.findIndex((t) => t.score === o.score) + 1}
             style:order={j === 0 ? 2 : j === 1 ? 1 : 3}
           >
-            {@render badge(game.teams[o.i])}<strong>
+            {#if o.score === order[0].score && o.score > 0}<Crown
+                class="gold"
+                fill="currentColor"
+              />{/if}{@render badge(game.teams[o.i])}<strong>
               {game.teams[o.i].name}
             </strong><b>{o.score} pts</b>
             <div>{order.findIndex((t) => t.score === o.score) + 1}º</div>
@@ -716,10 +834,13 @@
           <Download />Exportar CSV
         </button>
       </div>
-      <p>
-        <strong>Para discutir</strong> · Em que situação x − y e y − x têm o mesmo
-        valor?
-      </p>
+      {#if game.history.length}<p class="reflect">
+          <strong>Para discutir</strong> · {game.rules.variables === 2
+            ? "Quando x − y e y − x têm o mesmo valor?"
+            : game.rules.level === 3
+              ? "Por que x e −x têm o mesmo quadrado?"
+              : "Quando 2x e x + 2 dão o mesmo resultado?"}
+        </p>{/if}
     </section>
   {/if}
 </main>
@@ -767,22 +888,33 @@
           <Check />Salvar equipe
         </button>
       {:else if modal === "help"}
-        <p>
-          1. Cada equipe recebe papel e lápis. Escolha uma partida rápida ou
-          personalize a dificuldade e o tempo.
-        </p>
-        <p>
-          2. Substitua as letras pelos números sorteados. Por exemplo, se x = 3,
-          então 2x + 1 = 7.
-        </p>
-        <p>
-          3. Ao ouvir “STOP!”, toque no botão ou aperte a barra de espaço. P
-          pausa ou retoma.
-        </p>
-        <p>
-          4. Revele as contas, discuta as estratégias e atribua 10 pontos por
-          acerto. O número de rodadas é livre.
-        </p>
+        <ol class="guide">
+          <li>
+            <strong>Forme as equipes</strong>
+            <p>
+              Separe papel e lápis. A partida rápida começa com duas equipes e
+              90 segundos.
+            </p>
+          </li>
+          <li>
+            <strong>Substitua as letras</strong>
+            <p>Com x = 3, a expressão 2x + 1 vira 2 × 3 + 1 = 7.</p>
+          </li>
+          <li>
+            <strong>Grite STOP!</strong>
+            <p>
+              Toque em STOP! ou use a barra de espaço. A tecla P pausa e retoma
+              a rodada.
+            </p>
+          </li>
+          <li>
+            <strong>Compare as contas</strong>
+            <p>
+              Discuta a resolução e registre dez pontos por acerto. Jogue
+              quantas rodadas quiser.
+            </p>
+          </li>
+        </ol>
         <a
           href="https://davicardosoprof.github.io/stop-algebrico/"
           target="_blank"
