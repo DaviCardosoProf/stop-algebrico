@@ -1,0 +1,16 @@
+{
+  "name": "Stop Algébrico",
+  "short_name": "Stop Algébrico",
+  "lang": "pt-BR",
+  "display": "standalone",
+  "start_url": "/",
+  "theme_color": "#1a43ea",
+  "background_color": "#1a43ea",
+  "icons": [
+    {
+      "src": "/dc.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
