@@ -878,7 +878,7 @@ details label {
     max-width: 165px;
   }
 }
-@media (max-height: 510px) and (min-width: 600px) {
+@media (max-height: 510px) and (min-width: 510px) {
   header {
     padding: 4px 3%;
     min-height: 55px;
@@ -977,7 +977,7 @@ details label {
     padding-block: 8px;
   }
 }
-@media (max-width: 650px) and (max-height: 745px) {
+@media (max-width: 650px) and (max-height: 745px) and (orientation: portrait) {
   .round .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -997,7 +997,8 @@ details label {
     font-size: 7vw;
   }
   .round .grid .long {
-    font-size: 5.7vw;
+    font-size: 5.1vw;
+    word-spacing: -0.11em;
   }
   .round .values {
     margin-block: 10px 17px;
@@ -1016,4 +1017,110 @@ details label {
   clip-path: inset(50%);
   overflow: hidden;
   white-space: nowrap;
+}
+
+@media (max-width: 650px) and (max-height: 640px) and (orientation: portrait) {
+  main:has(.round) {
+    padding-block: 9px 12px;
+  }
+  .round .expression {
+    min-height: 11.5dvh;
+  }
+  .round .commands {
+    margin-top: 12px;
+    gap: 8px;
+  }
+  .round .values b {
+    font-size: 28px;
+    padding-block: 4px;
+  }
+}
+@media (max-height: 510px) and (min-width: 510px) {
+  main:has(.round) {
+    padding-block: 5px 8px;
+    width: 95%;
+  }
+  .round:has(.grid) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    column-gap: 18px;
+  }
+  .round .roundhead {
+    grid-column: 1;
+    grid-row: 1;
+    gap: 6px;
+  }
+  .round .values {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0 0 4px;
+    gap: 9px;
+  }
+  .round .values b {
+    font-size: clamp(20px, 3.3vw, 28px);
+    padding: 3px 13px;
+    border-radius: 10px;
+  }
+  .round .track,
+  .round .grid,
+  .round .commands {
+    grid-column: 1/-1;
+  }
+  .round .track {
+    margin-block: 8px;
+  }
+  .round .grid:not(.one, .three) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .round .grid.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .round .expression {
+    padding: 2px 6px 3px 29px;
+    min-height: clamp(45px, 16dvh, 77px);
+    border-radius: 13px;
+  }
+  .round .expression b {
+    top: 50%;
+    left: 5px;
+    transform: translateY(-50%);
+    width: 20px;
+    height: 20px;
+  }
+  .round .expression .math {
+    font-size: clamp(21px, 3.7vw, 36px);
+  }
+  .round .expression .math.long {
+    font-size: clamp(16px, 2.66vw, 26px);
+    word-spacing: -0.12em;
+  }
+  .round .commands {
+    display: flex;
+    gap: 9px;
+    margin-top: 12px;
+  }
+  .commands button,
+  .commands .hot {
+    min-height: 48px;
+    padding: 6px 14px;
+    font-size: 17px;
+  }
+  .round .commands .hot {
+    flex: 1;
+    max-width: 330px;
+    font-size: 22px;
+  }
+  .round .commands kbd {
+    display: none;
+  }
+}
+@media (max-height: 370px) and (min-width: 510px) {
+  header:has(+ main .round) {
+    min-height: 48px;
+    padding-block: 0;
+  }
+  .round .roundhead .pill {
+    display: none;
+  }
 }
