@@ -19,7 +19,11 @@ export function openGuide(guide, folder, onClose, action) {
   panel.innerHTML = `<div class="dc-guide-body">
    <div class="dc-guide-head">
     <div class="dc-guide-mark">${icon("M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14")}</div>
-    <div><span class="dc-guide-name"></span><h2></h2></div>
+    <div>
+     <span class="dc-guide-name"></span><h2></h2>
+     <a class="dc-guide-rights" href="/direitos.txt" target="_blank" rel="noopener noreferrer"
+        aria-label="© 2026 Davi Cardoso. Abrir termos de uso e créditos em nova aba">© 2026 Davi Cardoso</a>
+    </div>
     <button type="button" class="dc-guide-close" aria-label="Fechar guia">${icon("M6 6l12 12M6 18 18 6")}</button>
    </div>
    <div class="dc-guide-window"><div class="dc-guide-track"></div></div>

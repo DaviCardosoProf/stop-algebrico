@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Ao citar o jogo, informe autor, título e endereço da versão utilizada."
+type: software
+title: "Stop Algébrico"
+authors:
+  - family-names: "Cardoso"
+    given-names: "Davi"
+repository-code: "https://github.com/DaviCardosoProf/stop-algebrico"
+url: "https://stop-algebrico.vercel.app/"
+license-url: "https://github.com/DaviCardosoProf/stop-algebrico/blob/main/LICENSE"

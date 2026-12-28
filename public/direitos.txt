@@ -1,0 +1,54 @@
+Stop Algébrico
+© 2026 Davi Cardoso. Todos os direitos reservados.
+
+Versão oficial
+https://stop-algebrico.vercel.app/
+Código e histórico de versões
+https://github.com/DaviCardosoProf/stop-algebrico
+
+1. O que está protegido
+
+A reserva de direitos abrange as contribuições originais protegidas por
+lei cujos direitos pertencem a Davi Cardoso. Conforme o caso, incluem
+o código, os textos, a seleção e organização dos conteúdos, a identidade
+visual, as ilustrações e os elementos sonoros.
+
+Não se reivindica exclusividade sobre ideias, regras de jogo, métodos de
+ensino, operações e fórmulas matemáticas, fatos ou obras em domínio público.
+
+2. Uso pessoal e em sala de aula
+
+Você pode compartilhar o link oficial, jogar e projetar a versão oficial
+em atividades educativas, inclusive em modo offline, mantendo os créditos.
+Pode usar os recursos do próprio jogo para salvar e exportar os resultados
+das partidas. Também pode consultar o código e executar uma cópia local
+para estudo pessoal, conforme o README.
+
+3. Outros usos
+
+Fora das permissões acima e das ressalvas abaixo, é necessária autorização
+prévia e escrita do titular para reproduzir, adaptar, redistribuir, vender,
+sublicenciar ou explorar comercialmente as partes protegidas. Isso inclui
+hospedar outra cópia do jogo, publicar uma versão modificada ou reutilizar
+recursos protegidos em outros produtos. A simples indicação de autoria
+não amplia as permissões concedidas.
+
+4. Ressalvas
+
+Permanecem válidos os usos permitidos pela legislação aplicável, inclusive
+pelas Leis nº 9.609/1998 e nº 9.610/1998, e os direitos previstos nos
+Termos de Serviço do GitHub, como visualizar o repositório e fazer um fork
+na plataforma. Esses termos estão disponíveis em
+https://docs.github.com/pt/site-policy/github-terms/github-terms-of-service
+
+Os componentes de terceiros seguem suas próprias licenças. Entre eles
+estão Svelte, os ícones Lucide e as fontes Outfit e Montserrat. As licenças
+das fontes acompanham os arquivos em public/. A distribuição do jogo inclui
+também os avisos de licença das bibliotecas incorporadas.
+
+5. Pedidos de autorização
+
+Para solicitar outra forma de uso, indique o projeto, o material desejado
+e a finalidade em uma issue do repositório oficial. Não publique dados
+pessoais, informações de alunos ou documentos privados.
+https://github.com/DaviCardosoProf/stop-algebrico/issues

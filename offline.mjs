@@ -1,12 +1,16 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+// Inclui no aviso offline as licenças da versão efetivamente distribuída.
+const notices = [
+  "direitos.txt",
+  "terceiros.txt",
+  "outfit-OFL.txt",
+  "montserrat-OFL.txt",
+].map((name) => readFileSync("dist/" + name, "utf8").trimEnd());
+writeFileSync("dist/direitos.txt", notices.join("\n\n") + "\n");
+
 const files = readdirSync("dist", { recursive: true, withFileTypes: true })
-  .filter(
-    (f) =>
-      f.isFile() &&
-      !["sw.js", "index.html"].includes(f.name) &&
-      !f.name.endsWith(".txt"),
-  )
+  .filter((f) => f.isFile() && !["sw.js", "index.html"].includes(f.name))
   .map((f) =>
     ("/" + f.parentPath.slice(4) + "/" + f.name)
       .replaceAll("\\", "/")

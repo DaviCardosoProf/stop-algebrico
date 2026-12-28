@@ -2,6 +2,8 @@
 
 [Jogar agora](https://stop-algebrico.vercel.app/) · [Apresentação](https://davicardosoprof.github.io/stop-algebrico/) · [Guia visual](https://davicardosoprof.github.io/stop-algebrico/#como-jogar)
 
+© 2026 Davi Cardoso. Todos os direitos reservados. [Termos de uso](public/direitos.txt) · [Como citar](CITATION.cff)
+
 **O que muda quando x e y trocam de lugar?** Convide a turma a comparar a soma e a diferença antes de revelar os valores. Depois, forme equipes para praticar a substituição de variáveis com uma tela, papel e lápis.
 
 <picture>
