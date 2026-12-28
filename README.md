@@ -1,55 +1,106 @@
-[![Stop Algébrico · Álgebra em equipes](docs/capa.png)](https://stop-algebrico.vercel.app/)
+<p align="center">
+<a href="https://stop-algebrico.vercel.app/"><picture>
+  <source media="(max-width: 600px)" srcset="docs/capa-mob.png">
+  <img src="docs/capa.png" alt="Stop Algébrico · Davi Cardoso · Abrir jogo" width="100%">
+</picture></a>
+</p>
 
-[Jogar agora](https://stop-algebrico.vercel.app/) · [Apresentação](https://davicardosoprof.github.io/stop-algebrico/) · [Guia visual](https://davicardosoprof.github.io/stop-algebrico/#como-jogar)
+<p align="center">
+  <a href="https://stop-algebrico.vercel.app/"><strong>Jogar agora</strong></a> ·
+  <a href="https://davicardosoprof.github.io/stop-algebrico/#como-jogar">Guia visual</a> ·
+  <a href="https://davicardosoprof.github.io/stop-algebrico/">Apresentação</a>
+</p>
 
-© 2026 Davi Cardoso. Todos os direitos reservados. [Termos de uso](public/direitos.txt) · [Como citar](CITATION.cff)
+## Duas rodadas, o mesmo quadro
 
-**O que muda quando x e y trocam de lugar?** Convide a turma a comparar a soma e a diferença antes de revelar os valores. Depois, forme equipes para praticar a substituição de variáveis com uma tela, papel e lápis.
+Copie as expressões uma vez. A cada rodada, o **Stop Algébrico** sorteia novos valores para as letras. As equipes fazem as contas no papel. Quem termina primeiro grita **STOP!**
 
 <picture>
-  <source media="(max-width: 540px)" srcset="docs/celular.png">
-  <img src="docs/rodada.png" alt="Rodada com duas variáveis e seis expressões para resolver no papel">
+  <source media="(max-width: 600px)" srcset="docs/celular.png">
+  <img src="docs/rodada.png" alt="Primeira rodada do Stop com seis expressões, x igual a 1 e y igual a 4." width="100%">
 </picture>
 
-## Conduzir a partida
+Na primeira rodada, **y − x** vale **4 − 1 = 3**. Na segunda, as duas letras valem 2. Antes de calcular tudo de novo, pergunte à turma **quais resultados vão aumentar e quais vão diminuir?**
 
-1. Escolha **Partida rápida** para começar com duas equipes, quatro expressões e cinco rodadas de 90 segundos. Em **Personalizar**, escolha de 1 a 15 equipes, de 1 a 6 expressões, de 1 a 20 rodadas, nível e tempo. Toque no lápis para escolher entre 20 mascotes de corrida e 10 cores. Os sinais dos valores sorteados e a permissão de resultados negativos são independentes.
-2. Toque em **Sortear expressões** para a turma copiar o quadro uma vez. Deixe uma linha para cada rodada. Toque em **Sortear valores** quando todos estiverem prontos. Na partida rápida, o sorteio começa automaticamente. O tempo só começa quando os números param de girar. **Pausar** esconde as contas. Quando alguém gritar STOP, pressione a barra de espaço ou toque em **STOP!**.
-3. No gabarito, escolha **Uma por vez**. Peça a uma equipe que explique como calculou e então selecione **Revelar resolução**. Navegue com as setas do teclado ou volte a **Mostrar todas**.
-4. Registre os acertos e use **Desfazer** se precisar corrigir um lançamento. Cada acerto vale dez pontos. Em **Próxima rodada**, só mudam os valores de x e y. Na última rodada, escolha **Ver pódio**. Use **Exportar CSV** para consultar os valores sorteados, as respostas e os pontos de cada rodada. **Revanche** mantém as equipes e as regras e sorteia um novo quadro.
+<details>
+<summary><strong>Comparar as duas rodadas e conferir as seis respostas</strong></summary>
 
-| Uma expressão por vez | Conferência da rodada |
+| 1ª rodada · x = 1 e y = 4 | 2ª rodada · x = 2 e y = 2 |
 | --- | --- |
-| ![Uma expressão resolvida com cada variável destacada por cor](docs/explicacao.png) | ![Gabarito da mesma rodada com os valores substituídos](docs/gabarito.png) |
-| Qual operação você faria primeiro? | Que expressões teriam outro resultado se trocássemos x e y? |
+| ![Primeira rodada com valores diferentes](public/guia/stop-play.webp) | ![Segunda rodada com x e y iguais a 2](public/guia/stop-second.webp) |
 
-### Uma pergunta para o 8º ano
+| Coluna | Expressão | 1ª rodada | 2ª rodada |
+| :---: | :---: | ---: | ---: |
+| A | y − x | 3 | 0 |
+| B | 4x | 4 | 8 |
+| C | y + 4 | 8 | 6 |
+| D | 2y | 8 | 4 |
+| E | 8y | 32 | 16 |
+| F | x + 8 | 9 | 10 |
 
-Imagine outra regra para a gincana. Cada acerto rende dez pontos e cada dica custa dois. Como representar a pontuação de uma equipe com cinco acertos e duas dicas?
+Os resultados aumentam apenas em **B** e **F**. Nessas colunas só aparece x, que passou de 1 para 2. Já na coluna A, o resultado é zero porque os dois valores ficaram iguais.
 
-<details><summary>Ver resolução e proposta de discussão</summary>
-
-Com x acertos e y dicas, temos 10x − 2y. Para x = 5 e y = 2, a equipe recebe 50 − 4 = 46 pontos. Há outra combinação que produza 46? Essa variante vale para a discussão. No jogo, o placar conta apenas acertos.
+**Outra pista.** C e D deram 8 na primeira rodada. Peça à turma que explique por que essa coincidência desapareceu na segunda.
 
 </details>
 
-## Músicas e efeitos
+## Da primeira conta ao pódio
 
-O som começa na primeira interação com o jogo. Abra **Música e efeitos** no alto-falante para ouvir as trilhas, ajustar os dois volumes, testar os efeitos e escolher se quer suspense nos dez segundos finais. Para manter só os efeitos, reduza a música a zero. Pressione **M** para silenciar ou reativar o som. As preferências ficam salvas neste navegador.
+**Partida rápida** inicia o sorteio com duas equipes, quatro expressões, uma variável e cinco rodadas de 90 segundos. Para reproduzir o formato das imagens, escolha **Personalizar**, nível **Básico**, duas variáveis, seis expressões e três rodadas. O quadro e os números são sorteados.
 
-A trilha de investigação acompanha a preparação, o gabarito e os acertos. O giro dos números anuncia a rodada. Quando os valores aparecem, começa a música da corrida. Nos cinco segundos finais, os toques ficam mais agudos. A batida do martelo marca o STOP e a fanfarra toca uma vez no pódio.
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/equipes-mob.png">
+  <img src="docs/equipes.png" alt="Raposas, Pandas, Sapos, Tigres, Baleias e Corujas, seis dos vinte mascotes do Stop." width="100%">
+</picture>
 
-As [quatro músicas instrumentais e os cinco efeitos](public/audio) foram criados para o Stop Algébrico com o Sound e fazem parte da versão offline.
+1. **Prepare o quadro.** Escolha os nomes, as cores e os mascotes. Toque em **Sortear expressões**. Peça à turma que reserve uma coluna por expressão e uma linha por rodada.
+2. **Dê a largada.** Toque em **Sortear valores** ou **Sortear valor de x**. O tempo começa quando os números param de girar. Ao ouvir o primeiro grito de STOP, toque em **STOP!** ou pressione <kbd>Espaço</kbd>.
+3. **Confira o cálculo.** Abra **Ver gabarito** e selecione **Uma por vez**. Ouça a explicação de uma equipe antes de tocar em **Revelar resolução**. Para conferir o quadro inteiro, use **Mostrar todas**.
+4. **Registre os acertos.** Cada um vale dez pontos. Para corrigir o último lançamento, toque em **Desfazer**. Em **Próxima rodada**, o quadro continua na mesma ordem.
+5. **Feche a partida.** Em **Ver pódio**, confira a classificação. **Exportar CSV** guarda os valores, as respostas, os acertos e os pontos de cada rodada. **Revanche** preserva equipes e regras e sorteia outro quadro.
 
-## Por dentro do jogo
+<details>
+<summary><strong>Ver a resolução de uma conta e o gabarito completo</strong></summary>
 
-A interface usa Svelte 5, TypeScript e Vite. [O motor](src/game.ts) sorteia e guarda as árvores de operações da partida, recalcula as respostas com cada nova combinação de valores e controla a transição entre fases. [Os testes](tests/game.test.ts) exercitam o gerador, a pontuação e o relógio.
+| Uma por vez | Mostrar todas |
+| --- | --- |
+| ![Substituição de y e x em uma diferença](docs/explicacao.png) | ![Gabarito das seis expressões](docs/gabarito.png) |
 
-A partida fica no IndexedDB do navegador. Se precisar trocar de aparelho, exporte o placar antes. Não há cadastro de alunos. Volte ao mesmo navegador e endereço para retomar a partida.
+</details>
 
-## Executar e testar
+## Como ajustar o desafio
 
-Use Node.js 24 e npm. Na raiz do projeto, rode os comandos abaixo.
+| Nível | O que observar | Exemplo |
+| --- | --- | --- |
+| **Básico** | Substituição e significado dos coeficientes | 4x |
+| **Intermediário** | Ordem das operações e parênteses | 3(x + 2) |
+| **Avançado** | Potências e produtos de expressões | (x − y)² |
+
+Jogue individualmente ou com até 15 equipes. Escolha de uma a seis expressões, de uma a vinte rodadas e até duas variáveis. O lápis ao lado do nome da equipe abre a galeria com 20 mascotes e dez cores.
+
+**Para trabalhar com inteiros**, ative **Sortear números negativos**. Se quiser que os resultados também possam ser negativos, desmarque **Apenas resultados naturais**. A opção **Incluir zero no sorteio** é independente.
+
+## Som e controles
+
+Na preparação, a música acompanha a investigação. O giro dos números anuncia a largada, os toques dos últimos cinco segundos avisam que o tempo está acabando e uma batida de martelo marca o STOP. O pódio tem uma fanfarra própria.
+
+Abra **Música e efeitos** no alto-falante para testar o áudio. Os volumes são independentes. Para usar só os efeitos, reduza a música a zero.
+
+| Tecla | Ação |
+| --- | --- |
+| <kbd>Espaço</kbd> | Encerrar o tempo da rodada. |
+| <kbd>P</kbd> | Pausar ou retomar. A pausa esconde as expressões. |
+| <kbd>←</kbd> <kbd>→</kbd> | Navegar pelo gabarito individual. |
+| <kbd>M</kbd> | Desligar ou religar o som. |
+
+**Antes da aula**, abra o jogo com internet, aguarde o carregamento e teste a reabertura sem rede. A turma só precisa de uma tela, papel e lápis. A partida fica salva no navegador, sem cadastro de alunos. Exporte o CSV antes de trocar de aparelho ou limpar os dados do site.
+
+<details>
+<summary><strong>Como funciona o código e como testar localmente</strong></summary>
+
+A interface usa **Svelte 5** e **TypeScript**, com compilação pelo **Vite**. O [motor algébrico](src/game.ts) representa as expressões como árvores de operações. A mesma estrutura produz a expressão, a substituição e o resultado. O [sorteio animado](src/Draw.svelte) exibe os valores da rodada.
+
+Use Node.js 24 e npm. Na raiz do projeto, execute
 
 ```sh
 npm ci
@@ -58,10 +109,28 @@ npm test
 npm run dev
 ```
 
-Para verificar o uso sem rede, execute `npm run build` e depois `npm run preview`. Abra o endereço local, espere a primeira carga terminar, desconecte a rede e recarregue a página. O servidor de desenvolvimento não prepara o cache offline.
+Para testar a versão de produção, encerre o servidor de desenvolvimento e execute
 
-## Créditos
+```sh
+npm run build
+npm run preview
+```
 
-Davi Cardoso · Professor de Matemática · [Portfólio](https://davicardosoprof.github.io/)
+O [script de uso offline](offline.mjs) prepara o cache na pasta `dist`. Abra o endereço da prévia, aguarde a primeira carga, desconecte a rede e recarregue a página.
 
-Ícones [Lucide](https://lucide.dev/license). Fontes locais [Outfit](public/outfit-OFL.txt) e [Montserrat](public/montserrat-OFL.txt), sob a SIL Open Font License.
+[Testes do jogo](tests/game.test.ts) · [Testes de áudio](tests/audio.test.ts) · [Áudio](src/audio.ts) · [Armazenamento local](src/kit/io.ts)
+
+Ícones [Lucide](https://lucide.dev/license) e fontes [Outfit](public/outfit-OFL.txt) e [Montserrat](public/montserrat-OFL.txt). As quatro trilhas e os cinco efeitos foram criados para o jogo com o Sound e são reproduzidos com Web Audio.
+
+</details>
+
+## Autoria e uso em aula
+
+**[Davi Cardoso](https://github.com/DaviCardosoProf)** · Professor de Matemática em Campinas, SP<br>
+[Portfólio](https://davicardosoprof.github.io/) · [Projetos](https://davicardosoprof.github.io/projetos/) · [Currículo](https://davicardosoprof.github.io/sobre/) · [Currículo em PDF](https://davicardosoprof.github.io/curriculo.pdf)
+
+Você pode jogar, projetar a versão oficial em aula e compartilhar o link com outros professores. Para publicar uma adaptação ou reutilizar materiais protegidos, consulte os [termos de uso](public/direitos.txt). Os componentes de terceiros mantêm suas próprias licenças.
+
+© 2026 Davi Cardoso. Todos os direitos reservados. [Licença](LICENSE) · [Como citar](CITATION.cff)
+
+**Conheça também** &nbsp; [Show do Burrão](https://davicardosoprof.github.io/show-do-burrao/) &nbsp; · &nbsp; [Show do Burrão · Edição Matemática](https://davicardosoprof.github.io/show-do-burrao/matematica/)
