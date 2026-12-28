@@ -36,6 +36,7 @@
     ChevronRight,
   } from "@lucide/svelte";
   import { previous } from "./legacy";
+  import Guide from "./kit/Guide.svelte";
   import Dialog from "./kit/Dialog.svelte";
   import { full, beep, pref, read, save, load, download } from "./kit/io";
   import {
@@ -844,15 +845,15 @@
     </section>
   {/if}
 </main>
-{#if modal}
+{#if modal === "help"}
+  <Guide close={() => (modal = "")} />
+{:else if modal}
   <Dialog
     title={modal === "team"
       ? "Personalizar equipe"
-      : modal === "help"
-        ? "Como jogar"
-        : modal === "end"
-          ? "Encerrar partida?"
-          : "Começar outra partida?"}
+      : modal === "end"
+        ? "Encerrar partida?"
+        : "Começar outra partida?"}
     close={() => (modal = "")}
   >
     <div class="stack">
@@ -887,41 +888,6 @@
         >
           <Check />Salvar equipe
         </button>
-      {:else if modal === "help"}
-        <ol class="guide">
-          <li>
-            <strong>Forme as equipes</strong>
-            <p>
-              Separe papel e lápis. A partida rápida começa com duas equipes e
-              90 segundos.
-            </p>
-          </li>
-          <li>
-            <strong>Substitua as letras</strong>
-            <p>Com x = 3, a expressão 2x + 1 vira 2 × 3 + 1 = 7.</p>
-          </li>
-          <li>
-            <strong>Grite STOP!</strong>
-            <p>
-              Toque em STOP! ou use a barra de espaço. A tecla P pausa e retoma
-              a rodada.
-            </p>
-          </li>
-          <li>
-            <strong>Compare as contas</strong>
-            <p>
-              Discuta a resolução e registre dez pontos por acerto. Jogue
-              quantas rodadas quiser.
-            </p>
-          </li>
-        </ol>
-        <a
-          href="https://davicardosoprof.github.io/stop-algebrico/"
-          target="_blank"
-          rel="noreferrer"
-        >
-          Davi Cardoso · Guia para professores ↗
-        </a>
       {:else}
         <p>
           {modal === "overwrite"
