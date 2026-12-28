@@ -8,6 +8,8 @@
     CircleHelp,
     Settings2,
     Trophy,
+    Music2,
+    AudioLines,
     Volume2,
     VolumeX,
     Plus,
@@ -40,7 +42,8 @@
   import TeamEditor from "./TeamEditor.svelte";
   import Guide from "./kit/Guide.svelte";
   import Dialog from "./kit/Dialog.svelte";
-  import { full, beep, pref, read, save, load, download } from "./kit/io";
+  import { createAudio, type Music } from "./audio";
+  import { full, pref, read, save, load, download } from "./kit/io";
   import {
     team,
     initial,
@@ -66,6 +69,11 @@
   let rules = $state<Rules>({ ...initial }),
     teams = $state<Team[]>([team(0), team(1)]);
   let sound = $state(read("stop-som2", read("stop-algebrico-som", true))),
+    music = $state(read("stop-musica", 32)),
+    effects = $state(read("stop-efeitos", 64)),
+    suspense = $state(read("stop-suspense", true)),
+    preview = $state<Music>("investigacao"),
+    visible = $state(!document.hidden),
     modal = $state(""),
     editing = $state(0),
     message = $state("");
@@ -102,8 +110,35 @@
     clearTimeout(timer);
     timer = setTimeout(() => (message = ""), 3800);
   }
-  function ring(n: number) {
-    if (sound) beep(n);
+  const audio = createAudio();
+  const urgent = $derived(!!game?.rules.seconds && remaining <= 10000);
+  function toggleSound() {
+    sound = !sound;
+    if (sound && !music && !effects) {
+      music = 32;
+      effects = 64;
+    }
+    unlock();
+  }
+  $effect(() => {
+    pref("stop-som2", sound);
+    pref("stop-musica", music);
+    pref("stop-efeitos", effects);
+    pref("stop-suspense", suspense);
+  });
+  $effect(() => {
+    const phase = game?.phase ?? "home";
+    audio.scene(phase === "final" && !game?.history.length ? "empty" : phase, {
+      enabled: visible && sound,
+      music,
+      effects,
+      pair: game?.rules.variables === 2,
+      urgent: suspense && urgent,
+      preview: modal === "audio" ? preview : undefined,
+    });
+  });
+  function unlock() {
+    if (sound && visible) audio.unlock();
   }
   function persist() {
     if (game) {
@@ -127,18 +162,15 @@
       send("stop");
       return;
     }
-    if (remaining < 5100 && savedAt !== Math.ceil(remaining / 1000)) {
+    if (remaining <= 5000 && savedAt !== Math.ceil(remaining / 1000)) {
       savedAt = Math.ceil(remaining / 1000);
-      ring(630);
+      audio.cue("toque", 1.05 + (5 - savedAt) * 0.12, 0.8);
     }
   }
   function send(e: Event) {
     if (!game) return;
     game = update(game, e, e === "next" ? seed() : 0);
     remaining = game.left;
-    if (e === "stop") ring(300);
-    if (e === "play") ring(940);
-    if (e === "next" || e === "finish") ring(780);
     if (e !== "pause" && e !== "resume") {
       solo = false;
       index = 0;
@@ -175,7 +207,6 @@
     undo = [];
     savedAt = 0;
     persist();
-    ring(570);
     window.scrollTo(0, 0);
   }
   function returnHome() {
@@ -218,6 +249,8 @@
     const v = game.hits[i] + d;
     if (v < 0 || v > game.rules.count) return;
     undo.push([...game.hits]);
+    if (d > 0) audio.cue("ponto", 1 + (v - 1) * 0.05);
+    else audio.cue("toque", 0.75);
     game = { ...game, hits: game.hits.map((h, j) => (i === j ? v : h)) };
     persist();
   }
@@ -232,8 +265,12 @@
     modal = "end";
   }
   function keydown(e: KeyboardEvent) {
-    if (modal || e.repeat || !game || e.altKey || e.ctrlKey || e.metaKey)
+    if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
+    if ((!modal || modal === "audio") && e.key.toLowerCase() === "m") {
+      toggleSound();
       return;
+    }
+    if (modal || !game) return;
     if (e.code === "Space" && game.phase === "draw") {
       e.preventDefault();
       finishDraw();
@@ -272,13 +309,29 @@
       .catch(() => toast("Salvamento local indisponível."))
       .finally(() => (ready = true));
     const t = setInterval(countdown, 100);
-    return () => clearInterval(t);
+    return () => {
+      clearInterval(t);
+      clearTimeout(timer);
+      audio.dispose();
+    };
   });
 </script>
 
-<svelte:window onkeydown={keydown} onpagehide={pause} />
+<svelte:window
+  onclickcapture={unlock}
+  onkeydown={(event) => {
+    unlock();
+    keydown(event);
+  }}
+  onpagehide={() => {
+    visible = false;
+    pause();
+  }}
+  onpageshow={() => (visible = !document.hidden)}
+/>
 <svelte:document
   onvisibilitychange={() => {
+    visible = !document.hidden;
     if (document.hidden && (game?.phase === "draw" || game?.phase === "play"))
       pause();
   }}
@@ -297,15 +350,15 @@
   <div class="row tight">
     <button
       class="icon flat"
-      title={sound ? "Desligar som" : "Ligar som"}
-      aria-label={sound ? "Desligar som" : "Ligar som"}
+      title="Música e efeitos (M para silenciar)"
+      aria-label="Música e efeitos"
+      aria-haspopup="dialog"
       onclick={() => {
-        sound = !sound;
-        pref("stop-som2", sound);
-        ring(620);
+        pause();
+        modal = "audio";
       }}
     >
-      {#if sound}<Volume2 />{:else}<VolumeX />{/if}
+      {#if sound && (music || effects)}<Volume2 />{:else}<VolumeX />{/if}
     </button>
     <button
       class="icon flat"
@@ -398,6 +451,7 @@
           <button
             class="big custom"
             onclick={() => {
+              audio.cue("toque");
               config = true;
               window.scrollTo(0, 0);
             }}
@@ -713,7 +767,10 @@
               </span><span class="calc">
                 {#if solo && !revealed}<button
                     class="hint"
-                    onclick={() => (revealed = true)}
+                    onclick={() => {
+                      revealed = true;
+                      audio.cue("revelar");
+                    }}
                   >
                     <Eye />Revelar resolução
                   </button>{:else}<span aria-hidden="true">{q.sub}</span><span
@@ -773,6 +830,7 @@
           disabled={!undo.length}
           onclick={() => {
             game = { ...game!, hits: [...undo.pop()!] };
+            audio.cue("toque", 0.75);
             persist();
           }}
         >
@@ -870,18 +928,6 @@
               </strong><b>{o.score} pts</b>
             </div>{/each}
         </div>{/if}
-      <details>
-        <summary>
-          Resultados por rodada · {game.history.length} de {game.rules.rounds}
-        </summary>{#each game.history as h, i}<p>
-            <b>Rodada {i + 1}</b> · x = {h.round
-              .x}{#if game.rules.variables === 2}, y = {h.round.y}{/if} · {game.teams
-              .map(
-                (t, j) => t.name + " " + h.hits[j] + "/" + h.round.items.length,
-              )
-              .join(" · ")}
-          </p>{/each}
-      </details>
       <div class="row center wrap">
         <button
           class="big primary"
@@ -904,17 +950,100 @@
           <Download />Exportar CSV
         </button>
       </div>
-      {#if game.history.length}<p class="reflect">
-          <strong>Para discutir</strong> · {game.rules.variables === 2
-            ? "Quando x − y e y − x têm o mesmo valor?"
-            : game.rules.level === 3
-              ? "Por que x e −x têm o mesmo quadrado?"
-              : "Quando 2x e x + 2 dão o mesmo resultado?"}
-        </p>{/if}
     </section>
   {/if}
 </main>
-{#if modal === "help"}
+{#if modal === "audio"}
+  <Dialog title="Música e efeitos" close={() => (modal = "")}>
+    <div class="stack mixer">
+      <button
+        class="flat between"
+        role="switch"
+        aria-checked={sound}
+        onclick={toggleSound}
+      >
+        <span class="row">
+          {#if sound}<Volume2 />{:else}<VolumeX />{/if}Som do jogo
+        </span><i></i>
+      </button>
+      <label class="between wrap">
+        <span class="row"><Music2 />Ouvir trilha</span>
+        <select
+          aria-label="Ouvir trilha"
+          bind:value={preview}
+          disabled={!sound}
+          onchange={unlock}
+        >
+          <option value="investigacao">Investigação</option>
+          <option value="rodada">Contra o relógio</option>
+          <option value="suspense">Reta final</option>
+          <option value="podio">Pódio</option>
+        </select>
+      </label>
+      <label>
+        <span class="between">
+          <span class="row"><Music2 />Música</span><b>{music}%</b>
+        </span>
+        <input
+          type="range"
+          aria-label="Volume da música"
+          min="0"
+          max="100"
+          disabled={!sound}
+          bind:value={music}
+          oninput={unlock}
+        />
+      </label>
+      <label>
+        <span class="between">
+          <span class="row"><AudioLines />Efeitos</span><b>{effects}%</b>
+        </span>
+        <input
+          type="range"
+          aria-label="Volume dos efeitos"
+          min="0"
+          max="100"
+          disabled={!sound}
+          bind:value={effects}
+          onchange={() => {
+            unlock();
+            audio.cue("ponto");
+          }}
+        />
+      </label>
+      <button
+        class="flat between"
+        role="switch"
+        disabled={!sound || !music}
+        aria-checked={suspense}
+        onclick={() => (suspense = !suspense)}
+      >
+        <span class="row"><Timer />Suspense nos 10 s finais</span><i></i>
+      </button>
+      <div class="row" role="group" aria-label="Testar efeitos">
+        <button
+          disabled={!sound || !effects}
+          onclick={() => audio.cue("sorteio")}
+        >
+          <Shuffle />Sorteio
+        </button>
+        <button
+          disabled={!sound || !effects}
+          onclick={() => audio.cue("batida")}
+        >
+          <Hand />STOP!
+        </button>
+        <button
+          disabled={!sound || !effects}
+          onclick={() => audio.cue("ponto")}
+        >
+          <CircleCheck />Acerto
+        </button>
+      </div>
+      <p>Pressione <kbd>M</kbd> para ligar ou desligar o som.</p>
+    </div>
+  </Dialog>
+{:else if modal === "help"}
   <Guide close={() => (modal = "")} />
 {:else if modal === "team"}
   <TeamEditor

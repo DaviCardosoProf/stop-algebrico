@@ -57,19 +57,3 @@ export async function full() {
     alert("Use a opção de tela cheia do seu navegador.");
   }
 }
-let sound: AudioContext | undefined;
-export function beep(hz = 550) {
-  try {
-    sound ??= new AudioContext();
-    if (sound.state === "suspended") void sound.resume();
-    const o = sound.createOscillator(),
-      g = sound.createGain();
-    o.frequency.value = hz;
-    g.gain.value = 0.09;
-    g.gain.exponentialRampToValueAtTime(0.00001, sound.currentTime + 0.32);
-    o.connect(g);
-    g.connect(sound.destination);
-    o.start();
-    o.stop(sound.currentTime + 0.33);
-  } catch {}
-}

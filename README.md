@@ -14,7 +14,7 @@
 1. Escolha **Partida rápida** para começar com duas equipes, quatro expressões e cinco rodadas de 90 segundos. Em **Personalizar**, escolha de 1 a 15 equipes, de 1 a 6 expressões, de 1 a 20 rodadas, nível e tempo. Toque no lápis para escolher entre 20 mascotes de corrida e 10 cores. Os sinais dos valores sorteados e a permissão de resultados negativos são independentes.
 2. Toque em **Sortear expressões** para a turma copiar o quadro uma vez. Deixe uma linha para cada rodada. Toque em **Sortear valores** quando todos estiverem prontos. Na partida rápida, o sorteio começa automaticamente. O tempo só começa quando os números param de girar. **Pausar** esconde as contas. Quando alguém gritar STOP, pressione a barra de espaço ou toque em **STOP!**.
 3. No gabarito, escolha **Uma por vez**. Peça a uma equipe que explique como calculou e então selecione **Revelar resolução**. Navegue com as setas do teclado ou volte a **Mostrar todas**.
-4. Registre os acertos e use **Desfazer** se precisar corrigir um lançamento. Cada acerto vale dez pontos. Em **Próxima rodada**, só mudam os valores de x e y. Na última rodada, escolha **Ver pódio**. Consulte os resultados por rodada ou exporte o placar em CSV. **Revanche** mantém as equipes e as regras e sorteia um novo quadro.
+4. Registre os acertos e use **Desfazer** se precisar corrigir um lançamento. Cada acerto vale dez pontos. Em **Próxima rodada**, só mudam os valores de x e y. Na última rodada, escolha **Ver pódio**. Use **Exportar CSV** para consultar os valores sorteados, as respostas e os pontos de cada rodada. **Revanche** mantém as equipes e as regras e sorteia um novo quadro.
 
 | Uma expressão por vez | Conferência da rodada |
 | --- | --- |
@@ -30,6 +30,14 @@ Imagine outra regra para a gincana. Cada acerto rende dez pontos e cada dica cus
 Com x acertos e y dicas, temos 10x − 2y. Para x = 5 e y = 2, a equipe recebe 50 − 4 = 46 pontos. Há outra combinação que produza 46? Essa variante vale para a discussão. No jogo, o placar conta apenas acertos.
 
 </details>
+
+## Músicas e efeitos
+
+O som começa na primeira interação com o jogo. Abra **Música e efeitos** no alto-falante para ouvir as trilhas, ajustar os dois volumes, testar os efeitos e escolher se quer suspense nos dez segundos finais. Para manter só os efeitos, reduza a música a zero. Pressione **M** para silenciar ou reativar o som. As preferências ficam salvas neste navegador.
+
+A trilha de investigação acompanha a preparação, o gabarito e os acertos. O giro dos números anuncia a rodada. Quando os valores aparecem, começa a música da corrida. Nos cinco segundos finais, os toques ficam mais agudos. A batida do martelo marca o STOP e a fanfarra toca uma vez no pódio.
+
+As [quatro músicas instrumentais e os cinco efeitos](public/audio) foram criados para o Stop Algébrico com o Sound e fazem parte da versão offline.
 
 ## Por dentro do jogo
 

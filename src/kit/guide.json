@@ -56,8 +56,8 @@
     },
     {
       "heading": "Suba ao pódio",
-      "text": "Após marcar os últimos acertos, toque em Ver pódio. Abra Resultados por rodada para conferir os valores sorteados e a pontuação de cada equipe.",
-      "note": "Exporte o placar em CSV ou escolha Revanche para sortear novas expressões.",
+      "text": "Após marcar os últimos acertos, toque em Ver pódio. Confira a classificação e o total de pontos de cada equipe.",
+      "note": "Use Exportar CSV para consultar cada rodada ou Revanche para sortear novas expressões.",
       "alt": "Depois de três rodadas, as Raposas somaram 160 pontos e os Pandas, 120.",
       "image": "stop-final.webp"
     }
