@@ -2,6 +2,7 @@ export type Rules = {
   level: number;
   variables: number;
   count: number;
+  rounds: number;
   seconds: number;
   negative: boolean;
   zero: boolean;
@@ -11,13 +12,37 @@ export const initial: Rules = {
   level: 1,
   variables: 1,
   count: 4,
+  rounds: 5,
   seconds: 90,
   negative: false,
   zero: false,
   natural: true,
 };
 export const levels = ["Básico", "Intermediário", "Avançado"];
-export const mascots = [..."🦊🐼🐸🐯🐳🦉🐲🦁🐙🐧🦈🐨🐵🐢🐝"];
+export const colors = [
+  "#53bcff",
+  "#ff736d",
+  "#51eca9",
+  "#ffa54e",
+  "#cc91ff",
+  "#ff89cc",
+  "#52e6ff",
+  "#ffdd42",
+  "#b6ed54",
+  "#f5f8ff",
+];
+export const colorNames = [
+  "Azul",
+  "Vermelha",
+  "Verde",
+  "Laranja",
+  "Roxa",
+  "Rosa",
+  "Ciano",
+  "Amarela",
+  "Lima",
+  "Branca",
+];
 export const names = [
   "Raposas",
   "Pandas",
@@ -34,8 +59,17 @@ export const names = [
   "Macacos",
   "Tartarugas",
   "Abelhas",
+  "Coelhos",
+  "Panteras",
+  "Araras",
+  "Cães",
+  "Capivaras",
 ];
-export type Team = { name: string; icon: number };
+export const portraits = names;
+export type Team = { name: string; icon: number; color?: number };
+export function teamColor(t: Team) {
+  return t.color ?? [3, 0, 2, 7, 4, 5, 8, 1, 6, 9][t.icon % 10] ?? 0;
+}
 export function team(i: number): Team {
   return { icon: i, name: names[i] };
 }
@@ -84,7 +118,31 @@ export function solve(expr: Node, x: number, y: number) {
   }
   return visit(expr);
 }
-export function generate(r: Rules, seed: number) {
+export const maxRounds = 20;
+type Values = { x: number; y: number };
+export type Round = Values & {
+  items: ReturnType<typeof solve>[];
+  seed: number;
+};
+
+export function possibleValues(r: Rules) {
+  return Array.from({ length: 19 }, (_, i) => i - 9).filter((n) =>
+    n === 0 ? r.zero : n > 0 || r.negative,
+  );
+}
+function options(r: Rules): Values[] {
+  const digits = possibleValues(r);
+  return digits.flatMap((x) =>
+    (r.variables === 2 ? digits : [0]).map((y) => ({ x, y })),
+  );
+}
+
+function evaluate(forms: Node[], { x, y }: Values, seed: number): Round {
+  return { x, y, seed, items: forms.map((form) => solve(form, x, y)) };
+}
+
+// Guarde as árvores, inclusive os coeficientes. A ordem define as colunas A–F.
+function board(r: Rules, seed: number, legacy = false) {
   let state = seed >>> 0;
   const random = () => {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
@@ -124,6 +182,10 @@ export function generate(r: Rules, seed: number) {
           minus(k, times(n, v)),
           times(n, plus(v, k)),
         );
+      // Com entradas negativas e saídas naturais, mantenha também formas
+      // válidas em todo o intervalo de −9 a 9, mesmo em partidas longas.
+      if (!legacy && r.level === 2 && r.negative && r.natural)
+        forms.push(times(n, minus(9, v)), times(n, plus(v, 9)));
       if (r.level === 3)
         forms.push(
           sq(plus(v, n)),
@@ -136,26 +198,71 @@ export function generate(r: Rules, seed: number) {
     }
   }
   let candidates = forms
-    .map((n) => solve(n, x, y))
+    .map((form) => ({ form, ...solve(form, x, y) }))
     .filter((q) => !r.natural || q.value >= 0);
-  const items: ReturnType<typeof solve>[] = [];
-  while (items.length < r.count) {
+  const chosen: Node[] = [];
+  // Evita combinações como x−5 e 5−x que travariam x em um único valor.
+  let allowed = options(r);
+  const distinct = legacy ? 1 : Math.min(r.rounds, pair ? allowed.length : 9);
+  while (chosen.length < r.count) {
     const both = candidates.filter(
       (q) => q.text.includes("x") && q.text.includes("y"),
     );
-    const pool = !items.length && both.length ? both : candidates;
+    const pool = !chosen.length && both.length ? both : candidates;
     if (!pool.length) throw Error("Poucas expressões disponíveis");
     const q = pool[Math.floor(random() * pool.length)];
-    items.push(q);
     candidates = candidates.filter((v) => v.text !== q.text);
+    if (r.natural && !legacy) {
+      const valid = allowed.filter((v) => solve(q.form, v.x, v.y).value >= 0);
+      if (valid.length < distinct) continue;
+      if (
+        pair &&
+        distinct > 1 &&
+        (!valid.some((v) => v.x !== x) || !valid.some((v) => v.y !== y))
+      )
+        continue;
+      allowed = valid;
+    }
+    chosen.push(q.form);
   }
-  return { x, y, items, seed };
+  return {
+    forms: chosen,
+    round: evaluate(chosen, { x: x || 0, y: pair ? y || 0 : 0 }, seed),
+  };
 }
-export type Round = ReturnType<typeof generate>;
-export type Phase = "play" | "paused" | "stop" | "review" | "scores" | "final";
+export function generate(r: Rules, seed: number) {
+  return board(r, seed).round;
+}
+
+function drawValues(g: Game, seed: number): Round {
+  const { forms, rules } = g;
+  const pair = rules.variables === 2;
+  const valid = options(rules).filter(
+    (v) => !rules.natural || forms.every((f) => solve(f, v.x, v.y).value >= 0),
+  );
+  const same = (a: Values, b: Values) => a.x === b.x && (!pair || a.y === b.y);
+  // Esgote as opções sem reposição. Na virada do ciclo, evite repetir a última.
+  const cycle = (g.history.length + 1) % valid.length;
+  const used = cycle
+    ? [...g.history.map((h) => h.round), g.round].slice(-cycle)
+    : [];
+  const unused = valid.filter((v) => !used.some((old) => same(v, old)));
+  const pool = unused.filter((v) => !same(v, g.round));
+  const changed = pool.filter(
+    (v) => v.x !== g.round.x && (!pair || v.y !== g.round.y),
+  );
+  const choices = changed.length ? changed : pool;
+  const values =
+    choices[Math.floor(((seed >>> 0) / 4294967296) * choices.length)] ??
+    valid[0];
+  return evaluate(forms, values, seed);
+}
+export type Phase =
+  "ready" | "draw" | "play" | "paused" | "stop" | "review" | "scores" | "final";
 export type Game = {
   version: 2;
   rules: Rules;
+  forms: Node[];
   teams: Team[];
   round: Round;
   phase: Phase;
@@ -169,23 +276,64 @@ export function start(
   rules: Rules,
   seed: number,
   now = Date.now(),
+  phase: "ready" | "draw" | "play" = "play",
 ): Game {
+  if (
+    !Number.isInteger(rules.rounds) ||
+    rules.rounds < 1 ||
+    rules.rounds > maxRounds
+  )
+    throw Error("Quantidade de rodadas inválida");
+  const { forms, round } = board(rules, seed);
   const left = rules.seconds * 1000;
   return {
     version: 2,
     teams,
     rules,
-    phase: "play",
-    round: generate(rules, seed),
-    until: left ? now + left : 0,
+    phase,
+    forms,
+    round,
+    until: phase === "play" && left ? now + left : 0,
     left,
     hits: teams.map(() => 0),
     history: [],
   };
 }
+// Versões antigas não guardavam as árvores. Só recupere uma receita
+// se ela reconstruir exatamente o quadro já exibido à turma.
+export function restore(g: Game): Game {
+  const saved = { ...g };
+  if (!saved.forms) {
+    const { forms, round } = board(g.rules, g.round.seed, true);
+    const matches =
+      round.items.length === g.round.items.length &&
+      round.items.every((q, i) => q.text === g.round.items[i].text);
+    saved.forms = matches ? forms : [];
+    saved.rules = {
+      ...g.rules,
+      rounds: Math.max(g.history.length + 1, initial.rounds),
+    };
+  }
+  if (!saved.forms.length)
+    saved.rules = { ...saved.rules, rounds: g.history.length + 1 };
+  if (saved.phase === "draw") saved.phase = "ready";
+  return saved.phase === "play" ? update(saved, "pause") : saved;
+}
 export type Event =
-  "pause" | "resume" | "stop" | "review" | "scores" | "next" | "finish";
+  | "draw"
+  | "play"
+  | "pause"
+  | "resume"
+  | "stop"
+  | "review"
+  | "scores"
+  | "next"
+  | "finish";
 export function update(g: Game, e: Event, seed = 0, now = Date.now()): Game {
+  if (g.phase === "ready" && e === "draw") return { ...g, phase: "draw" };
+  if (g.phase === "draw" && e === "play")
+    return { ...g, phase: "play", until: g.left ? now + g.left : 0 };
+  if (g.phase === "draw" && e === "pause") return { ...g, phase: "ready" };
   const left = g.until ? Math.max(0, g.until - now) : g.left;
   if (g.phase === "play" && (e === "pause" || e === "stop"))
     return {
@@ -201,9 +349,17 @@ export function update(g: Game, e: Event, seed = 0, now = Date.now()): Game {
   if (g.phase === "review" && e === "scores") return { ...g, phase: "scores" };
   if (g.phase === "scores" && (e === "next" || e === "finish")) {
     const history = [...g.history, { round: g.round, hits: [...g.hits] }];
-    return e === "next"
-      ? { ...start(g.teams, g.rules, seed, now), history }
-      : { ...g, phase: "final", history };
+    if (e === "finish" || history.length >= g.rules.rounds || !g.forms.length)
+      return { ...g, phase: "final", history };
+    return {
+      ...g,
+      history,
+      round: drawValues(g, seed),
+      phase: "draw",
+      until: 0,
+      left: g.rules.seconds * 1000,
+      hits: g.teams.map(() => 0),
+    };
   }
   if (e === "finish" && g.phase !== "final")
     return { ...g, phase: "final", until: 0 };

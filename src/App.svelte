@@ -22,7 +22,6 @@
     Eye,
     Timer,
     Pencil,
-    Check,
     Flag,
     Undo2,
     History,
@@ -36,13 +35,19 @@
     ChevronRight,
   } from "@lucide/svelte";
   import { previous } from "./legacy";
+  import Draw from "./Draw.svelte";
+  import Face from "./Face.svelte";
+  import TeamEditor from "./TeamEditor.svelte";
   import Guide from "./kit/Guide.svelte";
   import Dialog from "./kit/Dialog.svelte";
   import { full, beep, pref, read, save, load, download } from "./kit/io";
   import {
     team,
     initial,
-    mascots,
+    restore,
+    maxRounds,
+    colors,
+    teamColor,
     names,
     levels,
     totals,
@@ -54,17 +59,15 @@
     type Team,
     type Rules,
   } from "./game";
-  let game = $state<Game | null>(null),
+  let game = $state.raw<Game | null>(null),
     config = $state(false),
-    resume = $state<Game>(),
+    resume = $state.raw<Game>(),
     ready = $state(false);
   let rules = $state<Rules>({ ...initial }),
     teams = $state<Team[]>([team(0), team(1)]);
   let sound = $state(read("stop-som2", read("stop-algebrico-som", true))),
     modal = $state(""),
     editing = $state(0),
-    name = $state(""),
-    ico = $state(0),
     message = $state("");
   let remaining = $state(0),
     savedAt = 0,
@@ -73,6 +76,7 @@
     index = $state(0),
     undo = $state<number[][]>([]),
     draft: Game;
+  let last = $derived(!!game && game.history.length + 1 >= game.rules.rounds);
   let scores = $derived(game ? totals(game) : []),
     order = $derived(
       scores
@@ -103,9 +107,8 @@
   }
   function persist() {
     if (game) {
-      const snapshot = $state.snapshot(game);
-      resume = snapshot;
-      save("stop-2", snapshot).catch(() =>
+      resume = game;
+      save("stop-2", game).catch(() =>
         toast("Não foi possível salvar. Mantenha esta janela aberta."),
       );
     }
@@ -131,9 +134,10 @@
   }
   function send(e: Event) {
     if (!game) return;
-    game = update(game, e, seed());
+    game = update(game, e, e === "next" ? seed() : 0);
     remaining = game.left;
     if (e === "stop") ring(300);
+    if (e === "play") ring(940);
     if (e === "next" || e === "finish") ring(780);
     if (e !== "pause" && e !== "resume") {
       solo = false;
@@ -154,7 +158,7 @@
       return toast("Use de 0 a 3.600 segundos inteiros.");
     const t = quick ? [team(0), team(1)] : $state.snapshot(teams),
       r = quick ? { ...initial } : $state.snapshot(rules);
-    draft = start(t, r, seed());
+    draft = start(t, r, seed(), Date.now(), quick ? "draw" : "ready");
     if (resume && resume.phase !== "final" && !game) {
       modal = "overwrite";
       return;
@@ -162,7 +166,7 @@
     launch();
   }
   function launch() {
-    game = { ...draft, until: draft.left ? Date.now() + draft.left : 0 };
+    game = draft;
     remaining = game.left;
     modal = "";
     config = false;
@@ -178,6 +182,7 @@
     if (game) {
       teams = $state.snapshot(game.teams);
       rules = $state.snapshot(game.rules);
+      if (rules.rounds > maxRounds) rules.rounds = initial.rounds;
     }
     game = null;
     config = false;
@@ -186,21 +191,7 @@
   }
   function modify(i: number) {
     editing = i;
-    name = teams[i].name;
-    ico = teams[i].icon;
     modal = "team";
-  }
-  function done() {
-    const val = name.trim();
-    if (
-      !val ||
-      teams.some(
-        (t, i) => i !== editing && val.toLowerCase() === t.name.toLowerCase(),
-      )
-    )
-      return;
-    teams[editing] = { name: val, icon: ico };
-    modal = "";
   }
   function add() {
     if (teams.length >= 15) return;
@@ -227,11 +218,14 @@
     const v = game.hits[i] + d;
     if (v < 0 || v > game.rules.count) return;
     undo.push([...game.hits]);
-    game.hits[i] = v;
+    game = { ...game, hits: game.hits.map((h, j) => (i === j ? v : h)) };
     persist();
   }
   function pause() {
-    if (game?.phase === "play") send("pause");
+    if (game?.phase === "play" || game?.phase === "draw") send("pause");
+  }
+  function finishDraw() {
+    if (game?.phase === "draw") send(document.hidden ? "pause" : "play");
   }
   function askEnd() {
     pause();
@@ -240,6 +234,11 @@
   function keydown(e: KeyboardEvent) {
     if (modal || e.repeat || !game || e.altKey || e.ctrlKey || e.metaKey)
       return;
+    if (e.code === "Space" && game.phase === "draw") {
+      e.preventDefault();
+      finishDraw();
+      return;
+    }
     if (
       game.phase === "review" &&
       solo &&
@@ -267,7 +266,7 @@
       .then((s) => {
         s ??= previous(read("stop-algebrico-v1", null));
         if (s?.version === 2 && s.teams?.length) {
-          resume = s.phase === "play" ? update(s, "pause") : s;
+          resume = restore(s);
         }
       })
       .catch(() => toast("Salvamento local indisponível."))
@@ -278,6 +277,12 @@
 </script>
 
 <svelte:window onkeydown={keydown} onpagehide={pause} />
+<svelte:document
+  onvisibilitychange={() => {
+    if (document.hidden && (game?.phase === "draw" || game?.phase === "play"))
+      pause();
+  }}
+/>
 <header class="between">
   <button
     class="word flat"
@@ -323,15 +328,9 @@
     </button>
   </div>
 </header>
-{#snippet badge(t: Team)}
-  <span
-    class="avatar"
-    aria-hidden="true"
-    style:--h={String((t.icon * 77 + 29) % 360)}
-  >
-    {mascots[t.icon]}
-  </span>
-{/snippet}
+{#snippet badge(t: Team)}<Face
+    team={{ face: t.icon, color: teamColor(t) }}
+  />{/snippet}
 {#snippet values(g: Game)}
   <div class="values row center">
     <b><i>x</i> = {g.round.x}</b>{#if g.rules.variables === 2}<b>
@@ -345,10 +344,10 @@
       <div class="illustration" aria-hidden="true">
         <div class="orbit"></div>
         <img
-          src="/tempo.webp"
+          src="/arrancada.webp"
           alt=""
-          width="1254"
-          height="1254"
+          width="1050"
+          height="1050"
           fetchpriority="high"
         />
       </div>
@@ -370,7 +369,8 @@
                 ? "Ver último placar"
                 : "Retomar partida"}
               onclick={() => {
-                game = $state.snapshot(resume!);
+                game = resume!;
+
                 remaining = game.left;
               }}
             >
@@ -382,7 +382,10 @@
               <small>
                 {resume.phase === "final"
                   ? resume.history.length + " rod."
-                  : "Rodada " + (resume.history.length + 1)}
+                  : "Rodada " +
+                    (resume.history.length + 1) +
+                    "/" +
+                    resume.rules.rounds}
               </small><ChevronRight />
             </button>{/if}
           <button
@@ -393,19 +396,23 @@
             <Play fill="currentColor" />Partida rápida
           </button>
           <button
-            class="big"
+            class="big custom"
             onclick={() => {
               config = true;
               window.scrollTo(0, 0);
             }}
           >
             <Settings2 />Personalizar
+          </button><button class="big how" onclick={() => (modal = "help")}>
+            <BookOpen />Como jogar
           </button>
         </div>
         <div class="meta row">
           <span><Users /> 2 equipes</span><span>
             <Calculator /> 4 expressões
-          </span><span><Timer /> 90 s</span>
+          </span><span><Flag /> {initial.rounds} rodadas</span><span>
+            <Timer /> 90 s
+          </span>
         </div>
       </div>
     </section>
@@ -424,7 +431,10 @@
             <b class="pill">{teams.length} / 15</b>
           </div>
           <div class="stack" id="teams">
-            {#each teams as t, i}<div class="row team">
+            {#each teams as t, i}<div
+                class="row team"
+                style:--team={colors[teamColor(t)]}
+              >
                 <button
                   class="grow flat"
                   onclick={() => modify(i)}
@@ -471,8 +481,18 @@
                   </option>{/each}
               </select>
             </label>
+
             <label>
-              Tempo em s<input
+              Rodadas<select bind:value={rules.rounds}>
+                {#each Array(maxRounds) as _, i}<option value={i + 1}>
+                    {i + 1}
+                  </option>{/each}
+              </select>
+            </label>
+          </div>
+          <div class="timing">
+            <label>
+              Tempo (s)<input
                 type="number"
                 bind:value={rules.seconds}
                 min="0"
@@ -480,15 +500,18 @@
                 step="1"
               />
             </label>
+            <div class="presets row" role="group" aria-label="Tempos sugeridos">
+              {#each [0, 60, 90, 120] as sec}<button
+                  aria-pressed={rules.seconds === sec}
+                  onclick={() => (rules.seconds = sec)}
+                >
+                  {sec === 0 ? "Livre" : sec + " s"}
+                </button>{/each}
+            </div>
           </div>
-          <div class="presets row" role="group" aria-label="Tempos sugeridos">
-            {#each [0, 60, 90, 120] as sec}<button
-                aria-pressed={rules.seconds === sec}
-                onclick={() => (rules.seconds = sec)}
-              >
-                {sec === 0 ? "Livre" : sec + " s"}
-              </button>{/each}
-          </div>
+          <small class="fixed">
+            <ListChecks />As expressões se mantêm. Só os valores mudam.
+          </small>
           <details>
             <summary>Valores e resultados <ChevronDown /></summary>
             <label>
@@ -505,24 +528,27 @@
             </label>
           </details>
           <button class="big primary" disabled={!ready} onclick={() => begin()}>
-            <Shuffle />Sortear rodada
+            <Shuffle />Sortear expressões
           </button>
         </div>
       </div>
     </section>
-  {:else if game.phase === "play" || game.phase === "paused"}
+  {:else if game.phase === "play" || game.phase === "paused" || game.phase === "draw" || game.phase === "ready"}
     <section
       class={[
         "round enter",
         {
-          overtime: game.rules.seconds > 0 && remaining <= 10000,
+          overtime:
+            game.phase === "play" &&
+            game.rules.seconds > 0 &&
+            remaining <= 10000,
           six: game.rules.count > 4,
         },
       ]}
     >
       <div class="between roundhead">
         <div class="row">
-          <h2>Rodada {game.history.length + 1}</h2>
+          <h2>Rodada {game.history.length + 1} de {game.rules.rounds}</h2>
           <span class="pill">{levels[game.rules.level - 1]}</span>
         </div>
         <strong
@@ -556,7 +582,17 @@
           </button>
         </div>
       {:else}
-        {@render values(game)}
+        {#if game.phase === "ready"}
+          <div class="values row center">
+            <b><i>x</i> = ?</b>{#if game.rules.variables === 2}<b>
+                <i>y</i> = ?
+              </b>{/if}
+          </div>
+        {:else if game.phase === "draw"}
+          <Draw {game} done={finishDraw} />
+        {:else}
+          <div class="locked" aria-live="polite">{@render values(game)}</div>
+        {/if}
         <div
           class={[
             "grid",
@@ -569,7 +605,7 @@
           {#each game.round.items as q, i}
             <div class="expression" style:--i={i}>
               <b>{"ABCDEF"[i]}</b><span
-                class={["math", { long: q.text.length >= 9 }]}
+                class={["math", { long: q.text.length >= 8 }]}
               >
                 <span aria-hidden="true">
                   {#each q.text.split(/([xy])/) as bit}{#if bit === "x" || bit === "y"}<i
@@ -584,20 +620,47 @@
             </div>
           {/each}
         </div>
-        <div class="row center commands">
-          <button onclick={askEnd}><Flag />Encerrar</button><button
-            onclick={pause}
-          >
-            <Pause />Pausar
-          </button><button
-            class="hot big"
-            aria-label="STOP! Espaço"
-            aria-keyshortcuts="Space"
-            onclick={() => send("stop")}
-          >
-            <Hand />STOP!<kbd class="desktop" aria-hidden="true">Espaço</kbd>
-          </button>
-        </div>
+
+        {#if game.phase === "ready"}
+          <div class="roll-controls">
+            <p>
+              {game.history.length
+                ? "Continuem com as mesmas expressões."
+                : "Copiem as expressões antes de começar."}
+            </p>
+            <button class="primary big" onclick={() => send("draw")}>
+              <Shuffle />Sortear {game.rules.variables === 2
+                ? "valores"
+                : "valor de x"}
+            </button>
+          </div>
+        {:else if game.phase === "draw"}
+          <div class="roll-controls">
+            <p class="rolling">
+              <Shuffle />Sorteando {game.rules.variables === 2
+                ? "os valores"
+                : "o valor de x"}…
+            </p>
+            <button onclick={finishDraw}>
+              Pular animação <ChevronRight />
+            </button>
+          </div>
+        {:else}
+          <div class="row center commands">
+            <button onclick={askEnd}><Flag />Encerrar</button><button
+              onclick={pause}
+            >
+              <Pause />Pausar
+            </button><button
+              class="hot big"
+              aria-label="STOP! Espaço"
+              aria-keyshortcuts="Space"
+              onclick={() => send("stop")}
+            >
+              <Hand />STOP!<kbd class="desktop" aria-hidden="true">Espaço</kbd>
+            </button>
+          </div>
+        {/if}
       {/if}
     </section>
   {:else if game.phase === "stop"}
@@ -608,7 +671,8 @@
       <h1 class="shout">STOP!</h1>
       <h2>Lápis na mesa!</h2>
       <p>
-        Rodada {game.history.length + 1} · {game.rules.count === 1
+        Rodada {game.history.length + 1} de {game.rules.rounds} · {game.rules
+          .count === 1
           ? "1 expressão"
           : game.rules.count + " expressões"}
       </p>
@@ -623,7 +687,7 @@
         {@render values(game)}
       </div>
       <div class="between">
-        <b>Rodada {game.history.length + 1}</b><button
+        <b>Rodada {game.history.length + 1} de {game.rules.rounds}</b><button
           onclick={() => {
             solo = !solo;
             revealed = false;
@@ -635,7 +699,7 @@
       </div>
       <div class={["card solutions", { solo }]}>
         {#each game.round.items as q, i}{#if !solo || i === index}
-            <div class="equation">
+            <div class="equation" style:--step={solo ? 0 : i}>
               <b>{"ABCDEF"[i]}</b><span class="math">
                 <span aria-hidden="true">
                   {#each q.text.split(/([xy])/) as bit}{#if bit === "x" || bit === "y"}<i
@@ -657,7 +721,7 @@
                   >
                     {speak(q.sub)}
                   </span>
-                  = <strong>{q.value}</strong>{/if}
+                  = <strong class="answer">{q.value}</strong>{/if}
               </span>
             </div>
           {/if}{/each}
@@ -708,7 +772,7 @@
           class="row"
           disabled={!undo.length}
           onclick={() => {
-            game!.hits = undo.pop()!;
+            game = { ...game!, hits: [...undo.pop()!] };
             persist();
           }}
         >
@@ -716,11 +780,12 @@
         </button>
       </div>
       <p class="instructions row">
-        <ListChecks /> Rodada {game.history.length + 1} · 10 pontos por acerto
+        <ListChecks /> Rodada {game.history.length + 1} de {game.rules.rounds} · 10
+        pontos por acerto
       </p>
       <div class="card scores">
         {#each game.teams as t, i}
-          <div class="row mark">
+          <div class="row mark" style:--team={colors[teamColor(t)]}>
             {@render badge(t)}<strong class="grow">{t.name}</strong>
             <div class="row tight">
               <button
@@ -740,18 +805,19 @@
               </button>
             </div>
             <strong class="points" aria-live="polite">
-              {scores[i] + game.hits[i] * 10} pts
+              {#key game.hits[i]}<span class="point-pop">
+                  {scores[i] + game.hits[i] * 10} pts
+                </span>{/key}
             </strong>
           </div>{/each}
       </div>
       <div class="row wrap controls">
         <button onclick={() => send("review")}>
           <ChevronLeft />Gabarito
-        </button><button onclick={askEnd}><Flag />Encerrar</button><button
-          class="primary big"
-          onclick={() => send("next")}
-        >
-          <Shuffle />Próxima rodada
+        </button>
+        {#if !last}<button onclick={askEnd}><Flag />Encerrar</button>{/if}
+        <button class="primary big" onclick={() => send("next")}>
+          {#if last}<Trophy />Ver pódio{:else}<Shuffle />Próxima rodada{/if}
         </button>
       </div>
     </section>
@@ -782,6 +848,7 @@
         {#each order.slice(0, 3) as o, j}
           <div
             class={["place", { winner: o.score === order[0].score }]}
+            style:--team={colors[teamColor(game.teams[o.i])]}
             style:--rank={order.findIndex((t) => t.score === o.score) + 1}
             style:order={j === 0 ? 2 : j === 1 ? 1 : 3}
           >
@@ -796,18 +863,19 @@
       </div>
       {#if order.length > 3}<div class="card">
           {#each order.slice(3) as o}<div class="row mark">
-              <b>{order.findIndex((t) => t.score === o.score) + 1}º</b><strong
-                class="grow"
-              >
+              <b>
+                {order.findIndex((t) => t.score === o.score) + 1}º
+              </b>{@render badge(game.teams[o.i])}<strong class="grow">
                 {game.teams[o.i].name}
               </strong><b>{o.score} pts</b>
             </div>{/each}
         </div>{/if}
       <details>
         <summary>
-          Resultados por rodada · {game.history.length}
+          Resultados por rodada · {game.history.length} de {game.rules.rounds}
         </summary>{#each game.history as h, i}<p>
-            <b>Rodada {i + 1}</b> · {game.teams
+            <b>Rodada {i + 1}</b> · x = {h.round
+              .x}{#if game.rules.variables === 2}, y = {h.round.y}{/if} · {game.teams
               .map(
                 (t, j) => t.name + " " + h.hits[j] + "/" + h.round.items.length,
               )
@@ -820,6 +888,7 @@
           onclick={() => {
             teams = $state.snapshot(game!.teams);
             rules = $state.snapshot(game!.rules);
+            if (rules.rounds > maxRounds) rules.rounds = initial.rounds;
             begin();
           }}
         >
@@ -847,68 +916,46 @@
 </main>
 {#if modal === "help"}
   <Guide close={() => (modal = "")} />
+{:else if modal === "team"}
+  <TeamEditor
+    animals
+    initial={{
+      name: teams[editing].name,
+      face: teams[editing].icon,
+      color: teamColor(teams[editing]),
+    }}
+    others={teams.filter((_, i) => i !== editing)}
+    close={() => (modal = "")}
+    commit={({ name, face, color }) => {
+      teams[editing] = { name, icon: face, color };
+      modal = "";
+    }}
+  />
 {:else if modal}
   <Dialog
-    title={modal === "team"
-      ? "Personalizar equipe"
-      : modal === "end"
-        ? "Encerrar partida?"
-        : "Começar outra partida?"}
+    title={modal === "end" ? "Encerrar partida?" : "Começar outra partida?"}
     close={() => (modal = "")}
   >
     <div class="stack">
-      {#if modal === "team"}
-        <label class="stack">
-          Nome<input bind:value={name} maxlength="23" />
-        </label>
-        <div class="mascots">
-          {#each mascots as m, i}<button
-              aria-label={names[i]}
-              aria-pressed={ico === i}
-              onclick={() => {
-                if (name === names[ico]) name = names[i];
-                ico = i;
-              }}
-            >
-              {m}
-            </button>{/each}
-        </div>
-        {#if teams.some((t, i) => i !== editing && t.name.toLowerCase() === name
-                .trim()
-                .toLowerCase())}<p>Esse nome já está em uso.</p>{/if}
-        <button
-          class="primary"
-          disabled={!name.trim() ||
-            teams.some(
-              (t, i) =>
-                i !== editing &&
-                t.name.toLowerCase() === name.trim().toLowerCase(),
-            )}
-          onclick={done}
+      <p>
+        {modal === "overwrite"
+          ? "A partida anterior será substituída."
+          : game?.phase === "scores"
+            ? "Os acertos marcados serão incluídos no resultado."
+            : "A rodada atual ficará fora do placar."}
+      </p>
+      <div class="row">
+        <button onclick={() => (modal = "")}>Cancelar</button><button
+          class="primary grow"
+          onclick={() => {
+            if (modal === "overwrite") launch();
+            else send("finish");
+            modal = "";
+          }}
         >
-          <Check />Salvar equipe
+          <CircleCheck />{modal === "overwrite" ? "Iniciar" : "Ver resultado"}
         </button>
-      {:else}
-        <p>
-          {modal === "overwrite"
-            ? "A partida anterior será substituída."
-            : game?.phase === "scores"
-              ? "Os acertos marcados serão incluídos no resultado."
-              : "A rodada atual ficará fora do placar."}
-        </p>
-        <div class="row">
-          <button onclick={() => (modal = "")}>Cancelar</button><button
-            class="primary grow"
-            onclick={() => {
-              if (modal === "overwrite") launch();
-              else send("finish");
-              modal = "";
-            }}
-          >
-            <CircleCheck />{modal === "overwrite" ? "Iniciar" : "Ver resultado"}
-          </button>
-        </div>
-      {/if}
+      </div>
     </div>
   </Dialog>{/if}
 {#if message}<div class="toast" role="status">{message}</div>{/if}

@@ -4,8 +4,8 @@
   "lang": "pt-BR",
   "display": "standalone",
   "start_url": "/",
-  "theme_color": "#1a43ea",
-  "background_color": "#1a43ea",
+  "theme_color": "#061338",
+  "background_color": "#061338",
   "icons": [
     {
       "src": "/dc.svg",

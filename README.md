@@ -1,6 +1,6 @@
 [![Stop Algébrico · Álgebra em equipes](docs/capa.png)](https://stop-algebrico.vercel.app/)
 
-[Jogar agora](https://stop-algebrico.vercel.app/) · [Experimentar uma conta](https://davicardosoprof.github.io/stop-algebrico/) · [Guia visual](https://davicardosoprof.github.io/stop-algebrico/#como-jogar)
+[Jogar agora](https://stop-algebrico.vercel.app/) · [Apresentação](https://davicardosoprof.github.io/stop-algebrico/) · [Guia visual](https://davicardosoprof.github.io/stop-algebrico/#como-jogar)
 
 **O que muda quando x e y trocam de lugar?** Convide a turma a comparar a soma e a diferença antes de revelar os valores. Depois, forme equipes para praticar a substituição de variáveis com uma tela, papel e lápis.
 
@@ -11,10 +11,10 @@
 
 ## Conduzir a partida
 
-1. Escolha **Partida rápida** para começar com duas equipes, quatro expressões e 90 segundos. Em **Personalizar**, escolha de 1 a 15 equipes, de 1 a 6 expressões, nível e tempo. Os sinais dos valores sorteados e a permissão de resultados negativos são independentes.
-2. Projete a rodada. A turma resolve no papel. **Pausar** esconde as contas. Quando alguém gritar STOP, pressione a barra de espaço ou toque em **STOP!**.
+1. Escolha **Partida rápida** para começar com duas equipes, quatro expressões e cinco rodadas de 90 segundos. Em **Personalizar**, escolha de 1 a 15 equipes, de 1 a 6 expressões, de 1 a 20 rodadas, nível e tempo. Toque no lápis para escolher entre 20 mascotes de corrida e 10 cores. Os sinais dos valores sorteados e a permissão de resultados negativos são independentes.
+2. Toque em **Sortear expressões** para a turma copiar o quadro uma vez. Deixe uma linha para cada rodada. Toque em **Sortear valores** quando todos estiverem prontos. Na partida rápida, o sorteio começa automaticamente. O tempo só começa quando os números param de girar. **Pausar** esconde as contas. Quando alguém gritar STOP, pressione a barra de espaço ou toque em **STOP!**.
 3. No gabarito, escolha **Uma por vez**. Peça a uma equipe que explique como calculou e então selecione **Revelar resolução**. Navegue com as setas do teclado ou volte a **Mostrar todas**.
-4. Registre os acertos e use **Desfazer** se precisar corrigir um lançamento. Cada acerto vale dez pontos. Ao final, exporte o placar em CSV ou jogue uma revanche.
+4. Registre os acertos e use **Desfazer** se precisar corrigir um lançamento. Cada acerto vale dez pontos. Em **Próxima rodada**, só mudam os valores de x e y. Na última rodada, escolha **Ver pódio**. Consulte os resultados por rodada ou exporte o placar em CSV. **Revanche** mantém as equipes e as regras e sorteia um novo quadro.
 
 | Uma expressão por vez | Conferência da rodada |
 | --- | --- |
@@ -33,7 +33,7 @@ Com x acertos e y dicas, temos 10x − 2y. Para x = 5 e y = 2, a equipe recebe 5
 
 ## Por dentro do jogo
 
-A interface usa Svelte 5, TypeScript e Vite. [O motor](src/game.ts) gera a rodada a partir de uma semente, usa a mesma árvore de operações para a expressão, a substituição e a resposta, e controla a transição entre fases. [Os testes](tests/game.test.ts) exercitam o gerador, a pontuação e o relógio.
+A interface usa Svelte 5, TypeScript e Vite. [O motor](src/game.ts) sorteia e guarda as árvores de operações da partida, recalcula as respostas com cada nova combinação de valores e controla a transição entre fases. [Os testes](tests/game.test.ts) exercitam o gerador, a pontuação e o relógio.
 
 A partida fica no IndexedDB do navegador. Se precisar trocar de aparelho, exporte o placar antes. Não há cadastro de alunos. Volte ao mesmo navegador e endereço para retomar a partida.
 

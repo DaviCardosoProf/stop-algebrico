@@ -1,37 +1,65 @@
 {
   "name": "Stop Algébrico",
   "title": "Como jogar",
-  "accent": "#1644de",
-  "bg": "#f7f9ff",
-  "glow": "#94c0ff",
+  "accent": "#ffdc52",
+  "bg": "#071b50",
+  "glow": "#2457ad",
   "slides": [
     {
-      "heading": "Prepare as equipes",
-      "text": "Separe papel e lápis. Ajuste o tempo e escolha as expressões ou use a partida rápida, com duas equipes e 90 segundos.",
-      "note": "Combine quem vai registrar as respostas em cada equipe.",
+      "heading": "Prepare a partida",
+      "text": "Em Personalizar, escolha as equipes, as expressões, o tempo e de 1 a 20 rodadas. Separe papel e lápis.",
+      "note": "A partida rápida tem duas equipes, quatro expressões e cinco rodadas de 90 segundos.",
       "alt": "Configuração de equipes e regras.",
       "image": "stop-setup-pc.webp"
     },
     {
-      "heading": "Troque letras por números",
-      "text": "Na rodada da imagem, x vale 1 e y vale 4. Substitua cada letra pelo valor sorteado e resolva as expressões no papel.",
-      "note": "Na primeira conta, y − x fica 4 − 1 = 3. Quanto vale 2y?",
+      "heading": "Escolha o mascote",
+      "text": "Toque no lápis ao lado da equipe. Escolha um dos 20 mascotes de corrida, uma cor e um nome. Toque em Salvar equipe.",
+      "note": "A prévia mostra como o mascote vai aparecer no placar.",
+      "alt": "Raposa com óculos de corrida na prévia, ao lado da galeria de mascotes.",
+      "image": "stop-editor.webp"
+    },
+    {
+      "heading": "Copiem as expressões",
+      "text": "Toque em Sortear expressões. A turma copia as contas na ordem em que aparecem e reserva uma linha para cada rodada.",
+      "note": "As expressões ficam nas mesmas posições até o fim. Só os valores das variáveis mudam.",
+      "image": "stop-prepare.webp",
+      "alt": "As seis expressões de A a F com os valores de x e y ainda ocultos."
+    },
+    {
+      "heading": "Sorteie os valores",
+      "text": "Quando todos estiverem prontos, toque em Sortear valores. O tempo começa quando os números param de girar. Substitua as letras e calcule.",
+      "note": "Aqui, x vale 1 e y vale 4. Na primeira conta, y − x fica 4 − 1 = 3.",
       "alt": "Seis expressões com x igual a 1 e y igual a 4.",
       "image": "stop-play.webp"
     },
     {
       "heading": "Grite STOP!",
-      "text": "Quando terminar, toque em STOP! ou pressione a barra de espaço. Todos param de escrever e comparam as respostas.",
-      "note": "Para fazer uma pausa sem encerrar a rodada, use a tecla P.",
+      "text": "Quem terminar primeiro grita STOP! Toque no botão vermelho ou aperte a barra de espaço. A turma para de escrever e confere as respostas.",
+      "note": "Para pausar e retomar sem encerrar a rodada, use a tecla P.",
       "alt": "Aviso de encerramento e botão para abrir o gabarito.",
       "image": "stop-end.webp"
     },
     {
-      "heading": "Confira as contas",
-      "text": "Abra o gabarito e confira a substituição em cada expressão. Registre os acertos e avance para uma nova rodada.",
-      "note": "Cada acerto vale 10 pontos. Na expressão 2y, o resultado é 8.",
+      "heading": "Confira e marque os acertos",
+      "text": "Abra o gabarito para comparar os cálculos. Em Uma por vez, discuta cada conta antes de revelar a solução. Depois toque em Registrar acertos.",
+      "note": "Cada acerto vale 10 pontos. A conta 2y, por exemplo, vale 8 nesta rodada.",
       "alt": "Gabarito com o cálculo de cada expressão.",
       "image": "stop-review.webp"
+    },
+    {
+      "heading": "Novos valores, mesmas contas",
+      "text": "Toque em Próxima rodada. Os números mudam, mas as expressões continuam na mesma ordem. Registre as novas respostas na linha seguinte.",
+      "note": "Agora x e y valem 2. Na coluna A, o resultado de y − x passou de 3 para 0.",
+      "image": "stop-second.webp",
+      "alt": "Na segunda rodada, as seis expressões permanecem na posição original e x e y valem 2."
+    },
+    {
+      "heading": "Suba ao pódio",
+      "text": "Após marcar os últimos acertos, toque em Ver pódio. Abra Resultados por rodada para conferir os valores sorteados e a pontuação de cada equipe.",
+      "note": "Exporte o placar em CSV ou escolha Revanche para sortear novas expressões.",
+      "alt": "Depois de três rodadas, as Raposas somaram 160 pontos e os Pandas, 120.",
+      "image": "stop-final.webp"
     }
   ]
 }

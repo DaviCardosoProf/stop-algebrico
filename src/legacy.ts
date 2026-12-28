@@ -66,11 +66,13 @@ export function previous(value: unknown): Game | undefined {
   const round = (b: Board) => ({ ...b, y: b.y ?? 0, seed: 0 });
   return {
     version: 2,
+    forms: [],
     teams: old.players.map((p, icon) => ({ name: p.name, icon })),
     rules: {
       variables: old.vars,
       level: old.level,
       count: old.count,
+      rounds: old.log.length + 1,
       negative: !!old.negative,
       zero: false,
       natural: false,
