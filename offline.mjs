@@ -24,11 +24,30 @@ const key =
     .slice(0, 16);
 const worker = `
 const name=${JSON.stringify(key)},files=${JSON.stringify(files)};
-self.addEventListener('install',e=>e.waitUntil(caches.open(name).then(cache=>cache.addAll(files.map(p=>new Request(p,{cache:'reload'}))))));
+// Só ativa a nova versão quando todas as imagens, scripts e faixas estiverem salvos.
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(name);
+    await cache.addAll(files.map(p => new Request(p, {cache:'reload'})));
+    await self.skipWaiting();
+  })());
+});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('dc-v2-')&&k!==name).map(k=>caches.delete(k)))).then(()=>clients.claim())));
 self.addEventListener('fetch',e=>{
  const url=new URL(e.request.url);
- if(e.request.method!=='GET'||url.origin!==location.origin||!files.includes(url.pathname))return;
+ if (e.request.method !== 'GET' || url.origin !== location.origin) return;
+ // A próxima abertura consulta o servidor. Partidas já abertas continuam intactas.
+ if (e.request.mode === 'navigate' && (url.pathname === '/' || url.pathname === '/index.html')) {
+   e.respondWith((async () => {
+     try {
+       const response = await fetch(e.request, {cache:'no-store'});
+       if (response.ok) return response;
+     } catch { /* Sem rede, usar a versão instalada. */ }
+     return (await (await caches.open(name)).match('/')) || Response.error();
+   })());
+   return;
+ }
+ if (!files.includes(url.pathname)) return;
  e.respondWith(caches.open(name).then(cache=>cache.match(url.pathname)).then(hit=>hit||fetch(e.request)));
 });`;
 writeFileSync("dist/sw.js", worker);

@@ -88,6 +88,8 @@ export function openGuide(guide, folder, onClose, action) {
     track.append(item);
     const dot = document.createElement("button");
     dot.type = "button";
+    dot.textContent = String(i + 1);
+    dot.title = slide.heading;
     dot.setAttribute("aria-label", stepTitle(i) + ". " + slide.heading);
     dot.addEventListener("click", () => go(i));
     dots.append(dot);
@@ -95,6 +97,7 @@ export function openGuide(guide, folder, onClose, action) {
   function go(i) {
     if (i < 0 || i >= count) return;
     index = i;
+    panel.style.setProperty("--g-progress", String((i + 1) / count));
     const last = i === count - 1;
     track.style.transform = "translate3d(" + -100 * i + "%,0,0)";
     for (let k = 0; k < count; k++) {
@@ -110,6 +113,7 @@ export function openGuide(guide, folder, onClose, action) {
       ? "<span>Concluir</span>" + check
       : "<span>Próxima</span>" + right;
     next.setAttribute("aria-label", last ? "Concluir guia" : "Próxima etapa");
+    next.title = last ? "Concluir guia" : "Próxima etapa";
     find(".dc-guide-live").textContent =
       stepTitle(i) +
       ". " +
