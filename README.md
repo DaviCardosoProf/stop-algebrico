@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://stop-algebrico.vercel.app/"><strong>Jogar agora</strong></a> ·
-  <a href="https://davicardosoprof.github.io/stop-algebrico/#como-jogar">Guia visual</a> ·
+  <a href="https://davicardosoprof.github.io/stop-algebrico/#como-usar">Guia visual</a> ·
   <a href="https://davicardosoprof.github.io/stop-algebrico/">Apresentação</a>
 </p>
 

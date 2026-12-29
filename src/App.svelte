@@ -1,4 +1,6 @@
 <script lang="ts">
+  const openGuideOnLoad = ["#como-usar", "#como-jogar"].includes(location.hash);
+  if (openGuideOnLoad) history.replaceState(null, "", location.pathname + location.search);
   import { onMount, tick } from "svelte";
   import {
     Play,
@@ -74,7 +76,7 @@
     suspense = $state(read("stop-suspense", true)),
     preview = $state<Music>("investigacao"),
     visible = $state(!document.hidden),
-    modal = $state(""),
+    modal = $state(openGuideOnLoad ? "help" : ""),
     editing = $state(0),
     message = $state("");
   let remaining = $state(0),
@@ -362,8 +364,8 @@
     </button>
     <button
       class="icon flat"
-      aria-label="Como jogar"
-      title="Como jogar"
+      aria-label="Como usar"
+      title="Como usar"
       onclick={() => {
         pause();
         modal = "help";
@@ -458,7 +460,7 @@
           >
             <Settings2 />Personalizar
           </button><button class="big how" onclick={() => (modal = "help")}>
-            <BookOpen />Como jogar
+            <BookOpen />Como usar
           </button>
         </div>
         <div class="meta row">
